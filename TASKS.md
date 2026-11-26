@@ -200,6 +200,11 @@ password; someone who has never met Shehan can follow the guide (have a Sonnet a
 only the repo walk it and list where it got stuck).
 Don't: change this masjid's live behaviour: its saved config keeps its values.
 
+### SB-11 — Read prayer data from pray.sakina.lk              [Sonnet] · effort low · ~30 min
+Why: Shehan, 2026-11-26, "Yes, redirect pages": pray.gear.lk pages now redirect to pray.sakina.lk. Only `/data/` still answers on gear.lk, and that is for this board. Once the board reads the new host, pray.gear.lk can retire fully.
+Do: change the fetch base in `deploy/datarefresh.py` from `https://pray.gear.lk/data/` to `https://pray.sakina.lk/data/` (same manifest and files; confirm with a manual refresh on the box); then tell the Prayer-Time-Site session that gear.lk can retire (its PT-6 card).
+Done when: the board refreshes from pray.sakina.lk and the datarefresh log shows the new host.
+
 ---
 
 ## Waiting on hardware (ADR 0001 Amendment 1)
