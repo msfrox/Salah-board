@@ -216,3 +216,11 @@ Done when: the board refreshes from pray.sakina.lk and the datarefresh log shows
 
 Companion mobile app · other madhabs or countries · fleet dashboard · audio to overflow
 halls (all from MILESTONES "Later").
+
+## Optional (later, or never)
+
+### SB-12 — Prayer-time refresh when ACJU changes Colombo's times · optional        [Sonnet] · effort low · ~30 min
+*Optional (26 Nov): the board shows correct times today; this only matters when ACJU publishes new values for zone 01.*
+Why: on 26 Nov Prayer-Time-Site moved to ACJU's 2026-09-15 edition (`pray.sakina.lk` manifest `2026-11-26.3`). Only zones 05 and 10 changed; **zone 01 (Colombo, Gampaha, Kalutara), the only zone the board is used in, did not**, so the board was left as it is (Shehan, 26 Nov: "only push the update to Salah board if any times changed for Colombo. If not, let it be."). Every day also gained an optional `asrHanafi` field the board ignores.
+Do, when a zone 01 change is published (check Prayer-Time-Site's `docs/general/acju-recheck.md` or `git diff` of `data/zone01-*.json`): refresh the board's data with its own refresh tool (pair with SB-11 so it reads `pray.sakina.lk`), run the board's file check, and update the live board on the hotspot as in HANDOFF "Updating the live board". Optionally show Hanafi Asr if the masjid asks.
+Done when: the board shows the new zone 01 times; nothing else changed.
