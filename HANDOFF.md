@@ -1,5 +1,7 @@
 # HANDOFF — Salah Board
 
+> **Questions for Shehan are on the questions page, not in this repo** (since 3 Dec 2026). `q open "Salah-board"` lists what is open (7 open cards on 3 Dec); `q add "Salah-board" '<card JSON>'` asks him; `q answers`, then `q record`, take his answers. Add no questions file here.
+
 _Replace this file at the end of every session; git history keeps the old versions._
 
 ## Current state (2026-11-21 — backend pass done; looks frozen)
