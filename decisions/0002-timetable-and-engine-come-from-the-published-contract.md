@@ -1,6 +1,6 @@
 # 0002 — The timetable and the engine come from pray.gear.lk's published contract
 
-- **Status:** proposed — pending Shehan's answers (the S15 planning sheet, Q10, Q11)
+- **Status:** accepted 2026-12-02 on Shehan's word (re-decide sitting RD16): built and live since November. The site's address is now `pray.sakina.lk` (moved 25 to 26 Nov); where the text says `pray.gear.lk`, read the new address. Was proposed — pending Shehan's answers (the S15 planning sheet, Q10, Q11)
 - **Date:** 2026-11-16
 - **Follows:** Prayer-Time-Site `decisions/0001-one-prayer-times-source-is-the-published-data-contract.md`
 
