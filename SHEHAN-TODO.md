@@ -13,7 +13,7 @@ default stands.
    others so they can use in their masjidhs as well." (Card SB-10.)
 3. **Who signs off the duas and reminders (Q21)?** Default: the masjid's imam, or an ‘alim
    you name. Name:
-   → 
+   → **Answered 17–18 Nov:** the imam reviewed the duas in person (see the "Duas reviewed with the imam" item below, Shehan 2026-11-18).
 4. **A caretaker PIN on the settings page (Q22)?** Default: yes.
    → **Answered 18 Nov:** yes — "i had issues of the masjidh untrained staff trying to do
    things"; "lets add a pin to the board so no one tries to be clever or a hero". (Built, SB-4.)
