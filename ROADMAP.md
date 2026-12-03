@@ -36,8 +36,8 @@ One line per item. Full cards are in `TASKS.md`. The original milestone specs (M
 | SB-10 | Ready for other masjids: first-run setup, no masjid-specific defaults, setup guide | Opus | done 2026-11-18 (not verified on a fresh board) |
 
 Also shipped after SB-10 (commits only, now recorded): v0.10.0 pushed and tagged 20 Nov; the board's hotspot starts
-with a random per-board password (`c344770`); screen-transition mocks in `review/transitions/` await Shehan's
-pick (not wired in).
+with a random per-board password (`c344770`); screen-transition mocks in `review/transitions/`: Shehan picked mock 3 on 3 Dec (card SB-14);
+not wired in yet.
 
 `PT-1`, `PT-3` are Prayer-Time-Site cards.
 

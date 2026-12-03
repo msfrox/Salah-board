@@ -74,7 +74,7 @@ Already built; each can be changed. Nothing needs an answer unless it sounds wro
   The caretaker reads it in settings → Network → WiFi hotspot and can change it.
 
 **Timetable refresh (SB-5)**
-- **Only when someone presses it.** The board never updates its timetable by itself.
+- ~~Only when someone presses it.~~ **Changed by Shehan, 3 Dec 2026: "the timetables has to auto refresh. all else good".** The board is to refresh its timetable by itself: card SB-13 (not built yet; today it still waits for a press). Everything else in this list he has now seen and accepted.
 - **After an update or a go-back the screen reloads itself** within about 2 seconds, so the
   new times show without Reload board.
 - **"Go back" after the first update returns to the timetable that came with the board.**
@@ -84,6 +84,11 @@ Already built; each can be changed. Nothing needs an answer unless it sounds wro
 - **"Online" means "the last Check worked".** Opening the page doesn't go online by itself.
 - **If a refreshed timetable ever looks wrong at the board:** press Go back; or delete
   `~/.config/salahboard/data/active` over SSH and Reload board (the bundled one returns).
+
+## Picked by Shehan, 3 Dec 2026
+
+- **Screen transitions: mock 3**, the full set, one transition for every screen (K32). Card SB-14.
+- **The timetable must refresh itself** (K33). Card SB-13.
 
 ## Waiting on Shehan
 

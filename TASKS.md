@@ -217,6 +217,17 @@ Done when: the board refreshes from pray.sakina.lk and the datarefresh log shows
 Companion mobile app · other madhabs or countries · fleet dashboard · audio to overflow
 halls (all from MILESTONES "Later").
 
+### SB-13 — The timetable refreshes itself                    [Opus plan, then Sonnet] · effort medium · ~2 h
+Why: Shehan, 3 Dec 2026, on the "decided on default" list (questions page, K33): *"the timetables has to auto refresh. all else good"*. This overturns the SB-5 default "only when someone presses it".
+Do: the board checks for a new timetable by itself (a daily check is enough: times change a few times a year) and takes it without anyone at the board. Keep every SB-5 safety: the full set of 157 files or it is refused, the two-timetable "Go back", the reload after an update. Decide in the plan: what the board does when it is offline (nothing, and no error on screen), and that a refresh never lands inside the azan-to-iqamah window. Pair with SB-11 so it reads `pray.sakina.lk`.
+Done when: a board left alone picks up a new revision within a day, shown on a test board or in the tests with the clock moved; the manual Check and Go back still work.
+Don't: change his live board until he updates it (tag, then Check, Update, Reload).
+
+### SB-14 — Wire in the screen transitions: mock 3                [Sonnet] · effort medium · ~3 h
+Why: Shehan picked on 3 Dec 2026 (questions page, K32): *"Mock 3: the full set, one transition for every screen."* Source: `review/transitions/screens.html`.
+Do: build the mock's set into the board display: one transition per screen change, the muted cross-fade for the quiet screens (prayer, night, Jumu'ah, khutbah). A setting to turn them off, and the plain fade as the fallback: cheap hardware may play a rich one badly.
+Done when: the whole prayer cycle plays on the dev board as in the mock; measured on the real box before it is the default there.
+
 ## Optional (later, or never)
 
 ### SB-12 — Prayer-time refresh when ACJU changes Colombo's times · optional        [Sonnet] · effort low · ~30 min
