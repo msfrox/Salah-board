@@ -27,6 +27,8 @@ _Replace this file at the end of every session; git history keeps the old versio
 
 ## Resume
 
+- **SB-14 built (5 Dec 2026, local commits, not pushed):** mock 3 is wired: `display/js/transitions.js`, hook call moved after render in `ui.js`, admin select, schema doc. Mode stays `off` by default; `?transitions=lively` to watch it on the dev board. Frame sheets: `review/transitions/wired/`. Waiting on Shehan's look on the real box (card on the questions page, `q open "Salah-board"`) and his word on making it the default. The "Don't wire the mocks" and "Next, in order" notes below are now done.
+
 - **Queue (unattended stop, 21 Nov):** no card is ready without Shehan. SB-8 parked (hall photos), SB-9 part 2 needs a box, the lively transition waits for his pick (hook: `SBUi.hooks.transitionHook`). Needs his yes: test `transitions.mode: "fade"` on the board, then pick a transition.
 
 - **Step (1) DONE (local commit):** `transitions.mode` off|fade|lively + `fadeMs`; `?transitions=fade` debug param; hook `SBUi.hooks.transitionHook` in ui.js for his pick. He tests `fade` on the board next.

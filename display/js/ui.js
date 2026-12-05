@@ -726,33 +726,36 @@
 
   // ── Screen transitions ───────────────────────────────────
   // Before the new screen replaces the old one, a clone of the old board is
-  // laid over it and faded out (opacity only: compositor-cheap, no blur, no
-  // filters). Off by default; docs/CONFIG-SCHEMA.md "transitions".
-  //
-  // HOOK for the lively transition Shehan picks (review/transitions/
-  // screens.html): set SBUi.hooks.transitionHook to
-  //   function (ctx) -> true if it animated, false/undefined to fall back to
-  // the fade. ctx = { from, to, quiet, old (the cloned old board, on top),
-  // root (the live new board), config, ms, done }. Used only when
-  // mode = "lively"; the hook owns `old` and must call ctx.done() when finished.
-  // Quiet destinations (QUIET_STATES) always get the muted fade.
+  // laid over it. "fade": the clone fades out (opacity only: compositor-cheap,
+  // no blur, no filters). "lively": display/js/transitions.js animates the
+  // elements of both boards, one transition per screen change (mock 3,
+  // review/transitions/screens.html). Off = hard cut. See docs/CONFIG-SCHEMA.md
+  // "transitions". The hook is called AFTER the new screen is rendered:
+  //   hooks.transitionHook(ctx) -> true if it animated, false to fall back to
+  // the fade. ctx = { from, to, quiet, old (cloned old board, on top), root
+  // (the live new board), config, ms, done }. The hook owns `old` and must
+  // call ctx.done() when finished. While it runs, render() leaves the live
+  // board alone (a re-render would destroy the elements being animated).
   const QUIET_STATES = ['SALAH', 'NIGHT', 'JUMUAH', 'KHUTBAH'];
   let lastState = null;
   let activeOverlay = null;
+  let holdRender = false;
   const hooks = { transitionHook: null };
 
   function reducedMotion() {
     return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
+  // Returns a function to call once the new screen is in the DOM, or null.
   function startTransition(container, nextState, config) {
     const prev = lastState;
-    if (prev === nextState) return; // the board re-renders every second; only a real change animates
+    if (prev === nextState) return null; // the board re-renders every second; only a real change animates
     lastState = nextState;
     const tr = config.transitions || {};
     if (activeOverlay) { activeOverlay.remove(); activeOverlay = null; }
+    holdRender = false;
     if (!prev || !tr.mode || tr.mode === 'off'
-        || reducedMotion() || !container.firstChild || !container.animate) return;
+        || reducedMotion() || !container.firstChild || !container.animate) return null;
     const old = container.cloneNode(true); // keeps id + inline vars, so theme CSS still applies
     old.style.position = 'fixed';
     old.style.inset = '0';
@@ -763,18 +766,24 @@
     activeOverlay = old;
     const quiet = QUIET_STATES.indexOf(nextState) >= 0;
     const ms = Math.round((tr.fadeMs || 1200) * (quiet ? 1.25 : 1));
-    const done = () => { old.remove(); if (activeOverlay === old) activeOverlay = null; };
-    if (tr.mode === 'lively' && !quiet && typeof hooks.transitionHook === 'function') {
-      let handled = false;
-      try { handled = hooks.transitionHook({ from: prev, to: nextState, quiet, old, root: container, config, ms, done }); } catch (e) { handled = false; }
-      if (handled) return;
-    }
-    const a = old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' });
-    a.onfinish = a.oncancel = done;
+    const done = () => { old.remove(); if (activeOverlay === old) activeOverlay = null; holdRender = false; };
+    return function play() {
+      if (tr.mode === 'lively' && typeof hooks.transitionHook === 'function') {
+        let handled = false;
+        holdRender = true;
+        try { handled = hooks.transitionHook({ from: prev, to: nextState, quiet, old, root: container, config, ms, done }); } catch (e) { handled = false; }
+        if (handled) return;
+        holdRender = false;
+        if (old.parentNode !== container.parentNode) return; // the hook cleaned up already
+      }
+      const a = old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' });
+      a.onfinish = a.oncancel = done;
+    };
   }
 
   function render(container, result, config, contentByLang) {
-    startTransition(container, result.state, config);
+    if (holdRender && lastState === result.state) return; // a transition is playing on this board
+    const play = startTransition(container, result.state, config);
     const fn = RENDERERS[result.state] || renderNormal;
     // Arabic honorific ligatures (ﷺ ﷻ … U+FDF0–FDFF) pack a whole phrase into
     // one character, unreadable at text size — wrap them so CSS can enlarge
@@ -790,6 +799,7 @@
     container.className = `screen-root theme-${config.theme} state-${result.state.toLowerCase()}${phase}`;
     if (result.state === 'NORMAL') { fitMasjidName(container, config); fitNextName(container); fitBannerSlides(container); fitHero(container); }
     if (result.state === 'JUMUAH' || result.state === 'KHUTBAH') fitQuiet(container);
+    if (play) play();
   }
 
   function applyNightDim(overlayEl, active, brightnessPercent) {
