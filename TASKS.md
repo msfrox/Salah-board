@@ -201,6 +201,7 @@ only the repo walk it and list where it got stuck).
 Don't: change this masjid's live behaviour: its saved config keeps its values.
 
 ### SB-11 — Read prayer data from pray.sakina.lk              [Sonnet] · effort low · ~30 min
+**Status 2026-12-05:** Built with SB-13 (`DEFAULT_URL` in `deploy/datarefresh.py`; the admin card and api.md say pray.sakina.lk; the auto-check log line names the host). Not pushed. Still to do: confirm on the box after Shehan updates it, then tell the Prayer-Time-Site session gear.lk can retire (PT-6).
 Why: Shehan, 2026-11-26, "Yes, redirect pages": pray.gear.lk pages now redirect to pray.sakina.lk. Only `/data/` still answers on gear.lk, and that is for this board. Once the board reads the new host, pray.gear.lk can retire fully.
 Do: change the fetch base in `deploy/datarefresh.py` from `https://pray.gear.lk/data/` to `https://pray.sakina.lk/data/` (same manifest and files; confirm with a manual refresh on the box); then tell the Prayer-Time-Site session that gear.lk can retire (its PT-6 card).
 Done when: the board refreshes from pray.sakina.lk and the datarefresh log shows the new host.
@@ -218,6 +219,9 @@ Companion mobile app · other madhabs or countries · fleet dashboard · audio t
 halls (all from MILESTONES "Later").
 
 ### SB-13 — The timetable refreshes itself                    [Opus plan, then Sonnet] · effort medium · ~2 h
+**Status 2026-12-05:** Built (Opus, one session). Not pushed; not on the board.
+Plan as built: `Store.auto()` in `deploy/datarefresh.py` checks when due (12 h after a check that reached the server, 1 h after one that did not, first check 5 min after the server starts; `serve.py` asks every 10 min) and takes a different revision through the same `refresh()` as the button, under one lock. Offline: nothing happens, no error on the board (the settings card still says the last check was offline). A revision the caretaker went back from (`declined`) is not retaken by itself; a newer one is, and a manual Update clears it. A timetable change bumps `dataInstance` in `/api/preview` (separate from `instance`); the display reloads on it only when `SBState.reloadSafe()` allows: held through AZAN, BETWEEN, IQAMAH, SALAH, JUMUAH, KHUTBAH, reloads on the first tick after. Reads pray.sakina.lk (SB-11). ADR 0002 Amendment 1 records it.
+Tests: `AutoRefreshTest` (10, clock moved) in `tests/test_datarefresh.py`; `reloadSafe` in `tests/engine.test.mjs`. Seen in a browser against a scratch server: update during the azan and during the salah held, reloaded when the salah ended; go back on a normal screen reloaded in about 2 s.
 Why: Shehan, 3 Dec 2026, on the "decided on default" list (questions page, K33): *"the timetables has to auto refresh. all else good"*. This overturns the SB-5 default "only when someone presses it".
 Do: the board checks for a new timetable by itself (a daily check is enough: times change a few times a year) and takes it without anyone at the board. Keep every SB-5 safety: the full set of 157 files or it is refused, the two-timetable "Go back", the reload after an update. Decide in the plan: what the board does when it is offline (nothing, and no error on screen), and that a refresh never lands inside the azan-to-iqamah window. Pair with SB-11 so it reads `pray.sakina.lk`.
 Done when: a board left alone picks up a new revision within a day, shown on a test board or in the tests with the clock moved; the manual Check and Go back still work.
