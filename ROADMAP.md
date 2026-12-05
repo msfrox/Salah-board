@@ -34,8 +34,8 @@ One line per item. Full cards are in `TASKS.md`. The original milestone specs (M
 | SB-8 | Theme sizing in the hall; caretaker guide | Opus | parked (hall photos, "later" 20 Nov) |
 | SB-9 | Android: box checklist now; finish the shell once a box is found | Opus | part 1 done 2026-11-18 (`docs/HARDWARE.md`); part 2 needs a box |
 | SB-10 | Ready for other masjids: first-run setup, no masjid-specific defaults, setup guide | Opus | done 2026-11-18 (not verified on a fresh board) |
-| SB-11 | Read prayer data from pray.sakina.lk | Sonnet | built 2026-12-05 with SB-13 (not pushed; not confirmed on the board) |
-| SB-13 | The timetable refreshes itself | Opus | built 2026-12-05 (tests with the clock moved; held reload seen in a browser; not pushed; not on the board) |
+| SB-11 | Read prayer data from pray.sakina.lk | Sonnet | merged and tagged v0.11.0 2026-12-06; not yet confirmed on the board |
+| SB-13 | The timetable refreshes itself | Opus | merged and tagged v0.11.0 2026-12-06 (tests with the clock moved; not on the board until he updates it) |
 
 Also shipped after SB-10 (commits only, now recorded): v0.10.0 pushed and tagged 20 Nov; the board's hotspot starts
 with a random per-board password (`c344770`); screen-transition mocks in `review/transitions/`: Shehan picked mock 3 on 3 Dec (card SB-14);
