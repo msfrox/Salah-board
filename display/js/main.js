@@ -216,7 +216,17 @@
   // The server's instance id (deploy/serve.py) rides along on this poll. It
   // changes whenever the server restarts — "Reload board" in admin, after an
   // update — and the board then reloads itself onto the code now on disk.
+  // A new timetable (dataInstance, SB-13) also reloads the page, but never
+  // inside the azan-to-iqamah window: the reload waits until tick() sees a
+  // state where SBState.reloadSafe() allows it.
   let serverInstance = null;
+  let dataInstance = null;
+  let dataReloadDue = false;
+  let shownState = null;   // the real state (not a preview), from the last tick
+  function reloadForData() {
+    if (shownState && !SBState.reloadSafe(shownState)) { dataReloadDue = true; return; }
+    location.reload();
+  }
   async function pollPreview() {
     try {
       const res = await fetch('/api/preview', { cache: 'no-store' });
@@ -225,6 +235,10 @@
       if (p && p.instance) {
         if (serverInstance && p.instance !== serverInstance) { location.reload(); return; }
         serverInstance = p.instance;
+      }
+      if (p && p.dataInstance) {
+        if (dataInstance && p.dataInstance !== dataInstance) reloadForData();
+        dataInstance = p.dataInstance;
       }
       if (!p || !p.active) { if (preview) { preview = null; lastPreviewSig = null; } return; }
       const sig = (p.state || '') + '|' + (p.t || '');
@@ -287,6 +301,8 @@
       const n = now();
       await ensureTimeline(n);
       let result = SBState.resolve(config, timeline, n, contentPack);
+      shownState = result.state;
+      if (dataReloadDue && SBState.reloadSafe(shownState)) { location.reload(); return; }
       // A live preview (board) or ?state= (dev URL) forces the shown state.
       const forced = (preview && preview.state) || framePreviewState || dbg.state;
       if (forced) result = SBState.forceState(result, forced, config);

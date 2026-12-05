@@ -134,6 +134,12 @@
     });
   }
 
-  global.SBState = { resolve, forceState, VALID_STATES };
+  // SB-13: may the board page reload itself now for a new timetable? Not from
+  // the azan to the end of the salah (Jumu'ah and khutbah included): a reload
+  // there would blank the screen while people are reading the iqamah count-down.
+  const HOLD_RELOAD = ['AZAN', 'BETWEEN', 'IQAMAH', 'SALAH', 'JUMUAH', 'KHUTBAH'];
+  function reloadSafe(state) { return !HOLD_RELOAD.includes(state); }
+
+  global.SBState = { resolve, forceState, reloadSafe, VALID_STATES };
 
 })(window);
