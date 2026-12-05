@@ -155,6 +155,16 @@
           <input type="checkbox" data-path="hijri.flipAtMaghrib">
           <span>Hijri day flips at Maghrib (not midnight)</span>
         </label>
+
+        <label class="field">
+          <span>Screen-change animation</span>
+          <select data-path="transitions.mode">
+            <option value="off">Off (the screen changes at once)</option>
+            <option value="fade">Plain fade (cheapest)</option>
+            <option value="lively">Animated (a different one for each screen)</option>
+          </select>
+          <p class="hint">If the animated version looks jerky on this TV, choose Plain fade or Off. Quiet screens (prayer, night, Jumu'ah, khutbah) always fade slowly.</p>
+        </label>
       </section>
     </div>
 

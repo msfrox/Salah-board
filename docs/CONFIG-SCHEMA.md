@@ -32,16 +32,19 @@ are never applied without that (card SB-10).
   "hijri": { "offsetDays": 0, "flipAtMaghrib": true },
 
   "transitions": {                    // animation when the screen changes (azan → between …)
-    "mode": "off",                    // "off" = hard cut (default) · "fade" = cheap mode, a
-                                      // muted cross-fade of the old board, everywhere (opacity
-                                      // only, no blur) · "lively" = per-screen animations from
-                                      // review/transitions/screens.html (NOT built yet: until a
-                                      // transition is picked it behaves as "fade"). Quiet
-                                      // screens (salah, night, jumuah, khutbah) always get the
-                                      // slow muted fade. Debug: ?transitions=fade
-    "fadeMs": 1200                    // fade length, 200–5000; quiet screens use 1.25×
+    "mode": "off",                    // "off" = hard cut (default until Shehan has seen it on
+                                      // the board) · "fade" = the plain fade: the old board
+                                      // fades out (opacity only, no blur) · "lively" = mock 3
+                                      // (SB-14): one animation per screen change, built from
+                                      // the board's own elements (display/js/transitions.js).
+                                      // Quiet screens (prayer, night, Jumu'ah, khutbah) always
+                                      // get the muted slow cross-fade; a change with no
+                                      // animation of its own gets a generic fly-out/build-in;
+                                      // any failure falls back to the plain fade.
+                                      // Admin: Settings → "Screen-change animation".
+                                      // Debug: ?transitions=lively|fade|off
+    "fadeMs": 1200                    // plain-fade length, 200–5000; quiet screens use 1.25×
   },                                  // prefers-reduced-motion always means no animation.
-                                      // Dev hook for "lively": SBUi.hooks.transitionHook (ui.js)
 
   "iqamah": {                         // per prayer; Friday luhr ignored (jumuah wins)
     "fajr":   { "mode": "offset", "minutes": 30, "round": 5 },

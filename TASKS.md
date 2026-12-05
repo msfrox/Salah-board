@@ -231,6 +231,7 @@ Don't: change his live board until he updates it (tag, then Check, Update, Reloa
 Why: Shehan picked on 3 Dec 2026 (questions page, K32): *"Mock 3: the full set, one transition for every screen."* Source: `review/transitions/screens.html`.
 Do: build the mock's set into the board display: one transition per screen change, the muted cross-fade for the quiet screens (prayer, night, Jumu'ah, khutbah). A setting to turn them off, and the plain fade as the fallback: cheap hardware may play a rich one badly.
 Done when: the whole prayer cycle plays on the dev board as in the mock; measured on the real box before it is the default there.
+Status (5 Dec 2026): **built, not yet seen on the real box.** `display/js/transitions.js` (hook, one animation per change, muted cross-fade for the quiet screens, generic fallback), `ui.js` runs it after the new screen renders and holds re-renders while it plays, admin Settings has "Screen-change animation" (off / plain fade / animated). Checked headless (Playwright, 1366×768, moving clock) on default, classic, led and mono themes: whole prayer cycle, Luha, night, wake, Jumu'ah, khutbah; frame sheets in `review/transitions/wired/`. **Default stays `off`** (decided on default, 5 Dec 2026, not seen by Shehan): flipping it to `lively` is his call after he has seen it on the box (questions page card). Not seen: the real box's speed, and the khutbah and Jumu'ah-bayan changes on a live clock.
 
 ## Optional (later, or never)
 
