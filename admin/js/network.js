@@ -283,13 +283,14 @@
       if (backBtn) backBtn.hidden = true;
       return;
     }
-    set('data-active', `${d.active.revision} (${d.active.source === 'refreshed' ? 'updated from pray.gear.lk' : 'came with the board'})`);
+    set('data-active', `${d.active.revision} (${d.active.source === 'refreshed' ? 'updated from pray.sakina.lk' : 'came with the board'})`);
     let msg;
     if (!d.lastChecked) msg = 'Not checked yet. Press Check to see if a newer timetable is available.';
     else if (!d.online) msg = OFFLINE_MSG;
     else if (d.updateAvailable) msg = `A newer timetable is available: ${d.latest.revision}.`;
     else msg = 'This is the newest timetable.';
     if (d.lastChecked) msg += ` (last checked ${d.lastChecked.replace('T', ' ').slice(0, 16)})`;
+    if (d.auto && d.auto.declined) msg += ` The board will not take ${d.auto.declined} by itself, because you went back from it.`;
     set('data-status', msg);
     if (upBtn) { upBtn.hidden = !(d.online && d.updateAvailable); upBtn.textContent = `Update timetable to ${d.latest ? d.latest.revision : ''}`; }
     if (backBtn) { backBtn.hidden = !d.previous; backBtn.textContent = d.previous ? `Go back to ${d.previous.revision}` : 'Go back'; }

@@ -1,6 +1,6 @@
 # 0002 — The timetable and the engine come from pray.gear.lk's published contract
 
-- **Status:** accepted 2026-12-02 on Shehan's word (re-decide sitting RD16): built and live since November. The site's address is now `pray.sakina.lk` (moved 25 to 26 Nov); where the text says `pray.gear.lk`, read the new address. Was proposed — pending Shehan's answers (the S15 planning sheet, Q10, Q11)
+- **Status:** accepted 2026-12-02 on Shehan's word (re-decide sitting RD16), with Amendment 1 (2026-12-05, below): point 3 is now automatic: built and live since November. The site's address is now `pray.sakina.lk` (moved 25 to 26 Nov); where the text says `pray.gear.lk`, read the new address. Was proposed — pending Shehan's answers (the S15 planning sheet, Q10, Q11)
 - **Date:** 2026-11-16
 - **Follows:** Prayer-Time-Site `decisions/0001-one-prayer-times-source-is-the-published-data-contract.md`
 
@@ -50,3 +50,22 @@ compare against. The family ADR above adds it (`data/manifest.json`).
   state-machine tests: a wrong path here is a blank board.
 - Licence position is unchanged: code GPL-3.0, timetable data CC BY-NC-SA 4.0 from
   pray.gear.lk, as the README already states.
+
+## Amendment 1 — 2026-12-05: the timetable refreshes itself (card SB-13)
+
+Shehan, 3 Dec 2026, on the questions page (K33): *"the timetables has to auto refresh. all else
+good"*. This replaces the last two sentences of point 3 ("only when asked", "no silent
+automatic update"). Everything else in point 3 stands: the full set of 157 files or the update
+is refused, the verified swap, the two-timetable "Go back", the reload after an update.
+
+- The board server checks the manifest by itself every 12 hours (every hour while it cannot
+  reach the server) and takes a different revision through the same refresh as the button.
+- It reads `https://pray.sakina.lk/data/` (card SB-11).
+- Offline it does nothing, and nothing is shown on the board screen.
+- The board page holds its reload from the azan to the end of the salah (Jumu'ah and khutbah
+  included) and reloads once that is over, so a new timetable never lands in that window.
+- A revision the caretaker went back from is never retaken by itself; a newer one is, and a
+  manual Update clears that.
+
+The last three points were decided on default on 5 Dec 2026 and are not yet seen by Shehan
+(HANDOFF, "Decided on default").

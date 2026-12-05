@@ -57,6 +57,8 @@ cookie (POST /api/login with the PIN) and answers 401 without it.
   POST /api/data/check      -> fetch the manifest only, then the same
   POST /api/data/refresh    -> download, verify and swap in the newest timetable
   POST /api/data/rollback   -> go back to the previous timetable (or the bundled one)
+                               The server also checks by itself every 12 hours and
+                               takes a new timetable the same way (SB-13).
 
 Only /display/ and /admin/ are served as files; the rest of the repo (.git,
 deploy/, docs) is not reachable over the network.
@@ -160,6 +162,38 @@ RUNNING_VERSION = git_version()
 # server restart ("Reload board", an update, a crash-restart) always brings
 # the screen onto the code now on disk.
 INSTANCE_ID = f"{os.getpid()}-{time.time():.3f}"
+
+# Changes whenever the timetable in use changes (an update or a go-back, by a
+# button or by the automatic check). The board reloads on it too, but holds the
+# reload while the azan-to-iqamah window is on screen (display/js/main.js).
+DATA_INSTANCE = INSTANCE_ID
+
+AUTO_DATA_START = 300   # first automatic timetable check, seconds after the server starts
+AUTO_DATA_TICK = 600    # how often the loop asks the store whether a check is due
+
+
+def auto_data_step():
+    """One automatic timetable step (SB-13). Logs one line when a check ran."""
+    global DATA_INSTANCE
+    out = DATA.auto()
+    if out is None:
+        return None
+    if out.get("changed"):
+        DATA_INSTANCE = f"{os.getpid()}-{time.time():.3f}"
+    print(f"timetable auto-check ({out.get('host')}): {out.get('message')}", flush=True)
+    return out
+
+
+def start_auto_data():
+    def _loop():
+        time.sleep(AUTO_DATA_START)
+        while True:
+            try:
+                auto_data_step()
+            except Exception as e:   # never let the loop die; the display is unaffected
+                print(f"timetable auto-check failed: {e}", flush=True)
+            time.sleep(AUTO_DATA_TICK)
+    threading.Thread(target=_loop, daemon=True, name="auto-data").start()
 
 
 def restart_server(delay=0.5):
@@ -419,11 +453,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             with _PREVIEW_LOCK:
                 remaining = _PREVIEW["until"] - time.time()
                 if remaining <= 0:
-                    return self._json(200, {"active": False, "instance": INSTANCE_ID})
+                    return self._json(200, {"active": False, "instance": INSTANCE_ID,
+                                            "dataInstance": DATA_INSTANCE})
                 return self._json(200, {
                     "active": True, "state": _PREVIEW["state"],
                     "t": _PREVIEW["t"], "remaining": int(remaining),
-                    "instance": INSTANCE_ID,
+                    "instance": INSTANCE_ID, "dataInstance": DATA_INSTANCE,
                 })
 
         if path == "/api/wifi/scan":
@@ -523,12 +558,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def _data(self, action):
         """Run a timetable action; a DataError is a message for the caretaker."""
-        global INSTANCE_ID
+        global DATA_INSTANCE
         try:
             out = getattr(DATA, action)()
             if out.get("changed"):
-                # A new timetable is live: make the board page reload itself.
-                INSTANCE_ID = f"{os.getpid()}-{time.time():.3f}"
+                # A new timetable is live: make the board page reload itself
+                # (it waits out the azan-to-iqamah window first).
+                DATA_INSTANCE = f"{os.getpid()}-{time.time():.3f}"
             return self._json(200, {"ok": True, **out})
         except datarefresh.Offline as e:
             return self._json(200, {"ok": False, "offline": True, "error": str(e), **DATA.status()})
@@ -693,6 +729,7 @@ if __name__ == "__main__":
         print(f"  board:    http://localhost:{PORT}/display/")
         print(f"  settings: http://localhost:{PORT}/admin/")
         print(f"  network:  http://{lan_ip()}:{PORT}/display/")
+        start_auto_data()
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:

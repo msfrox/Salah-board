@@ -4,50 +4,43 @@
 
 _Replace this file at the end of every session; git history keeps the old versions._
 
-## Current state (2026-11-21 — backend pass done; looks frozen)
+## Current state (2026-12-05 — SB-13 and SB-11 built; not pushed)
 
 - **Read `docs/LOCAL-CONTEXT.md` first.**
-- **Pushed and tagged:** v0.10.0 (20 Nov). **Local only, not pushed:** the random-hotspot-password
-  commit, the transition mocks, SB-6 and a docs pass. No push or tag from build sessions; the live
-  board is untouched.
-- **SB-6 built** (`tools/review-content.py`, wrapper `review-content.sh`, tests in
-  `tools/test_review_content.py`): `export` writes `review/content/content-{en,ta,si}.csv`;
-  `import SHEET --reviewer NAME` applies only `changed` rows, refuses broken `{placeholders}`, never
-  touches Arabic or `source`, lists `unsure` rows, edits the pack textually (small diffs) and flips
-  `meta.reviewed` only for a complete sheet with a reviewer. Built self-contained here because a shared review tool does not exist yet. The packs stay `reviewed: false` until a
-  reviewer's sheet comes back; Shehan said the duas were reviewed with the imam on 17 Nov, so that
-  sheet (or his word, recorded) is what flips it.
-- **Docs fixed:** ROADMAP and TASKS now carry Status lines for SB-6 and SB-8 and record v0.10.0, the
-  hotspot password and the mocks. SB-1 to SB-5, SB-7, SB-9 part 1 and SB-10 already had them.
-- **No more backend cards.** SB-8 is parked (hall photos), SB-9 part 2 needs a box. Look and feature
-  work waits for Shehan's transition pick: `review/transitions/` (serve the repo with
-  `python3 -m http.server 8765`, open `/review/transitions/`). Don't wire the mocks.
-- **Tests:** `node --test tests/*.test.mjs` (21) · `python3 -m unittest discover -s tests -p 'test_*.py'`
-  (47) · `python3 -m unittest discover -s tools -p 'test_*.py'` (10). All green.
+- **Built on branch `claude/reverent-hugle-8181aa` (worktree), not pushed, not merged:** SB-13 "the timetable
+  refreshes itself" and SB-11 "read from pray.sakina.lk". Pushing (public repo) and tagging are Shehan's call:
+  a card on the questions page asks. The live board is untouched.
+- **How SB-13 works:** `Store.auto()` in `deploy/datarefresh.py`, called by a loop in `serve.py` every 10 min
+  (first after 5 min), checks when due (12 h after a check that reached the server, 1 h after one that did
+  not) and takes a different revision through the same `refresh()` as the button. A change bumps
+  `dataInstance` in `/api/preview`; the display (`main.js`) holds the reload while
+  `SBState.reloadSafe()` says no (AZAN, BETWEEN, IQAMAH, SALAH, JUMUAH, KHUTBAH). `declined` = a revision
+  gone back from, never retaken by itself. ADR 0002 Amendment 1. Card status in TASKS.
+- **SB-14 (transitions)** is being built in another worktree; SB-13 touched `main.js` only around
+  `pollPreview`/`tick` and `state.js` (a new `reloadSafe`), not the transition code. Expect an easy merge.
+- **Older local-only commits** (from 21 Nov: random hotspot password, transition mocks, SB-6, docs) may
+  still be unpushed on `main`; check `git log origin/main..main` before a push.
+- **Tests:** `node --test tests/*.test.mjs` (22) · `python3 -m unittest discover -s tests -p 'test_*.py'`
+  (57) · `python3 -m unittest discover -s tools -p 'test_*.py'` (10). All green on 5 Dec.
 
 ## Resume
 
-- **Queue (unattended stop, 21 Nov):** no card is ready without Shehan. SB-8 parked (hall photos), SB-9 part 2 needs a box, the lively transition waits for his pick (hook: `SBUi.hooks.transitionHook`). Needs his yes: test `transitions.mode: "fade"` on the board, then pick a transition.
-
-- **Step (1) DONE (local commit):** `transitions.mode` off|fade|lively + `fadeMs`; `?transitions=fade` debug param; hook `SBUi.hooks.transitionHook` in ui.js for his pick. He tests `fade` on the board next.
-- **Next, in order (1 was):** (1) wire a switchable `transitions` option (`config.json`, update
-  `docs/CONFIG-SCHEMA.md`) built from `screens.html`, off by default, with a cheap-mode (muted cross-fade
-  everywhere) so he can test performance on the board; (2) he tests on the board; (3) finalise.
-- **Old note, when Shehan picks a transition:** implement it in `display/js/ui.js` / the theme CSS, respect
-  `prefers-reduced-motion`, check 1366×768 in all themes and states, keep it cheap (modest kiosk box;
-  avoid `filter: blur`; bloom is the heaviest).
+- Next: Shehan answers the push card; after a push and a tag he updates the board (Check, Update, Reload),
+  then confirm on the board: `journalctl` for the server shows `timetable auto-check (https://pray.sakina.lk/data/)`
+  within ~5 min of start, then SB-11's last step (tell Prayer-Time-Site gear.lk can retire, PT-6).
+- SB-14 lands from its own worktree. SB-8 parked (hall photos), SB-9 part 2 needs a box.
 - Follow-ups worth a card: a bayan *before* the azan; "This Hijri month began on" (LOCAL-CONTEXT §7);
   folding the review tool into a shared review tool if one is built.
 
 ```text
 Continue Salah-board according to /project-playbook — read ROADMAP.md and HANDOFF.md in Salah-board, then
-implement the screen transition Shehan picked from review/transitions/ (ask which if he has not said).
+check `q answers` for the SB-13 push card and act on it; then confirm SB-13/SB-11 on the board once Shehan has updated it.
 Check docs/general/RESEARCH-INDEX.md before researching (it does not exist yet).
 Delegate implementation from task cards to Sonnet agents and sweeps to Haiku Explore agents.
 Model: opus · Effort: medium — set both before sending.
 
-Context you won't get from the files: nothing is pushed to the live board by a build session; pray.gear.lk 403s
-Python's default user agent (keep a User-Agent on any new download code).
+Context you won't get from the files: SB-13 is on branch claude/reverent-hugle-8181aa, not on main; SB-14 is in
+another worktree. pray.gear.lk 403s Python's default user agent (keep a User-Agent on any new download code).
 ```
 
 ## Decided on default — for Shehan to review (in plain words)
@@ -73,10 +66,24 @@ Already built; each can be changed. Nothing needs an answer unless it sounds wro
 - **The board's hotspot starts with a random password**, different on every board (20 Nov).
   The caretaker reads it in settings → Network → WiFi hotspot and can change it.
 
+**Timetable refreshes itself (SB-13) — decided on default (5 Dec 2026), not seen by Shehan**
+- **Offline, the board does nothing**, and shows no error on the board screen. It tries
+  again every hour until it reaches the server; the settings card says the last check was offline.
+  *Decided on default (5 Dec 2026), not seen by Shehan.*
+- **A new timetable never lands between the azan and the iqamah.** The board holds its reload
+  from the azan until the salah is over (Jumu'ah and khutbah too) and reloads straight after.
+  The same applies when someone presses Update or Go back in that window.
+  *Decided on default (5 Dec 2026), not seen by Shehan.*
+- **The check reads pray.sakina.lk** (card SB-11, built with it).
+  *Decided on default (5 Dec 2026), not seen by Shehan.*
+- Also chosen while building (same status): it checks **twice a day** (every 12 hours), not once,
+  so a new revision arrives within half a day; and **a timetable you went back from is never taken
+  again by itself** (a newer one is; pressing Update takes it). *Decided on default (5 Dec 2026), not seen by Shehan.*
+
 **Timetable refresh (SB-5)**
-- ~~Only when someone presses it.~~ **Changed by Shehan, 3 Dec 2026: "the timetables has to auto refresh. all else good".** The board is to refresh its timetable by itself: card SB-13 (not built yet; today it still waits for a press). Everything else in this list he has now seen and accepted.
+- ~~Only when someone presses it.~~ **Changed by Shehan, 3 Dec 2026: "the timetables has to auto refresh. all else good".** Built as SB-13 (above, 5 Dec, not pushed). Everything else in this list he has now seen and accepted.
 - **After an update or a go-back the screen reloads itself** within about 2 seconds, so the
-  new times show without Reload board.
+  new times show without Reload board (since SB-13: not until the salah is over, if it is on).
 - **"Go back" after the first update returns to the timetable that came with the board.**
   Pressing it again goes forward again. The board keeps only two timetables.
 - **Any different revision on pray.gear.lk is offered as an update** (no "is it newer"
@@ -92,9 +99,9 @@ Already built; each can be changed. Nothing needs an answer unless it sounds wro
 
 ## Waiting on Shehan
 
-the owner's notes. Open: pick a transition mock; send the imam's review sheet back through `tools/review-content.py import` when you have one. Also open: update the live
-board to v0.10.0 when convenient; hall photos (SB-8, parked);
-an Android box (SB-9 checklist in `docs/HARDWARE.md`); tag v1.0.0 when ready.
+On the questions page (`q open "Salah-board"`), not in this repo. New on 5 Dec: push and tag SB-13/SB-11.
+Also open there: the imam's review sheet; update the live board; hall photos
+(SB-8, parked); an Android box (SB-9); tag v1.0.0 when ready.
 
 ## Gotchas
 

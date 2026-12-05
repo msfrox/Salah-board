@@ -361,6 +361,132 @@ class RefreshTest(BundledFixture):
             self.assertEqual(dr.default_dir(), "/y/data")
 
 
+class FakeClock:
+    """The board's clock, moved by the test (SB-13)."""
+    def __init__(self, t=1_800_000_000.0):
+        self.t = t
+
+    def __call__(self):
+        return self.t
+
+    def move(self, hours):
+        self.t += hours * 3600
+
+
+class AutoRefreshTest(BundledFixture):
+    """SB-13: a board left alone picks up a new revision by itself, safely."""
+    def setUp(self):
+        super().setUp()
+        self.clock = FakeClock()
+        self.store = dr.Store(self.datadir, bundled=self.bundled, base_url=self.pray.url, clock=self.clock)
+
+    def test_a_board_left_alone_takes_a_new_revision_within_a_day(self):
+        out = self.store.auto()                         # first run: due at once
+        self.assertTrue(out["changed"])
+        self.assertEqual(out["host"], self.pray.url)
+        self.assertEqual(self.served_luhr_tag(), "rev 2026-12-01.1")
+        self.pray.publish("2027-01-05.1")               # ACJU revises; nobody touches the board
+        hours = 0
+        while self.store.status()["active"]["revision"] != "2027-01-05.1":
+            self.clock.move(1 / 6)                      # serve.py asks every 10 minutes
+            hours += 1 / 6
+            self.store.auto()
+            self.assertLess(hours, 24, "not picked up within a day")
+        self.assertLessEqual(hours, dr.AUTO_EVERY / 3600 + 0.01)
+        self.assertEqual(self.served_luhr_tag(), "rev 2027-01-05.1")
+        self.assertEqual(self.store.status()["previous"], {"revision": "2026-12-01.1"})   # Go back still has it
+
+    def test_not_due_does_nothing_and_touches_no_network(self):
+        self.store.auto()
+        self.pray.close()                               # any request now would fail
+        self.clock.move(dr.AUTO_EVERY / 3600 - 0.5)
+        self.assertIsNone(self.store.auto())
+        self.pray = Pray()                              # tearDown closes it
+
+    def test_same_revision_changes_nothing(self):
+        self.store.auto()
+        before = tree(os.path.join(self.datadir, "active"))
+        self.clock.move(13)
+        out = self.store.auto()
+        self.assertFalse(out["changed"])
+        self.assertEqual(tree(os.path.join(self.datadir, "active")), before)
+
+    def test_offline_does_nothing_quietly_and_retries_within_the_hour(self):
+        store = dr.Store(self.datadir, bundled=self.bundled, base_url=closed_port_url(), clock=self.clock)
+        out = store.auto()                              # no exception reaches the server loop
+        self.assertFalse(out["changed"])
+        self.assertTrue(out["offline"])
+        self.assertEqual(store.status()["active"]["source"], "bundled")
+        self.assertIsNone(store.auto())                 # not hammering the network
+        self.clock.move(1.01)
+        store.base_url = self.pray.url                  # the internet comes back
+        self.assertTrue(store.auto()["changed"])
+
+    def test_an_incomplete_set_is_refused_and_not_fetched_again_hourly(self):
+        files = make_set("2027-02-01.1")
+        del files["zone13-12.json"]
+        self.pray.files = dict(files, **{"manifest.json": make_manifest(files, "2027-02-01.1")})
+        out = self.store.auto()
+        self.assertFalse(out["changed"])
+        self.assertIsNone(self.store.active_dir)
+        self.clock.move(2)
+        self.assertIsNone(self.store.auto())
+        self.pray.publish("2027-02-01.2")               # fixed upstream
+        self.clock.move(dr.AUTO_EVERY / 3600)
+        self.assertTrue(self.store.auto()["changed"])
+
+    def test_go_back_is_respected_until_a_newer_revision_or_a_manual_update(self):
+        self.store.auto()                               # took 2026-12-01.1
+        out = self.store.rollback()                     # caretaker: it looks wrong
+        self.assertEqual(out["active"]["source"], "bundled")
+        self.assertEqual(out["auto"]["declined"], "2026-12-01.1")
+        self.clock.move(13)
+        out = self.store.auto()
+        self.assertFalse(out["changed"])
+        self.assertIn("went back", out["message"])
+        self.assertEqual(self.store.status()["active"]["source"], "bundled")
+        self.pray.publish("2027-01-05.1")               # a corrected revision is taken
+        self.clock.move(13)
+        self.assertTrue(self.store.auto()["changed"])
+        self.assertEqual(self.store.status()["active"]["revision"], "2027-01-05.1")
+
+    def test_manual_check_update_and_go_back_still_work_and_clear_declined(self):
+        self.store.auto()
+        self.store.rollback()
+        self.assertTrue(self.store.check()["updateAvailable"])
+        out = self.store.refresh()                      # the caretaker chooses it after all
+        self.assertTrue(out["changed"])
+        self.assertIsNone(out["auto"]["declined"])
+        self.assertEqual(self.store.rollback()["active"]["source"], "bundled")
+
+    def test_status_says_when_the_next_check_is(self):
+        self.assertIsNone(self.store.status()["auto"]["nextCheck"])
+        self.store.auto()
+        self.assertEqual(self.store.status()["auto"]["nextCheck"],
+                         self.store._stamp(self.clock() + dr.AUTO_EVERY))
+
+    def test_serve_auto_step_reloads_the_board_only_on_a_change(self):
+        old = serve.DATA
+        serve.DATA = self.store
+        try:
+            before = serve.DATA_INSTANCE
+            with mock.patch("builtins.print"):
+                self.assertTrue(serve.auto_data_step()["changed"])
+                changed = serve.DATA_INSTANCE
+                self.assertNotEqual(changed, before)
+                self.assertIsNone(serve.auto_data_step())   # not due
+                self.clock.move(13)
+                self.assertFalse(serve.auto_data_step()["changed"])
+            self.assertEqual(serve.DATA_INSTANCE, changed)
+        finally:
+            serve.DATA = old
+
+    def test_default_host_is_pray_sakina_lk(self):
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("SALAHBOARD_DATA_URL", None)
+            self.assertEqual(dr.default_url(), "https://pray.sakina.lk/data/")
+
+
 class RoutesTest(BundledFixture):
     """The four /api/data routes and the display file route, on the real server."""
     @classmethod
@@ -423,7 +549,8 @@ class RoutesTest(BundledFixture):
         code, j, _, _ = self.req("POST", "/api/data/check")
         self.assertEqual((code, j["ok"], j["latest"]), (200, True, {"revision": "2026-12-01.1"}))
 
-        id_before = self.req("GET", "/api/preview")[1]["instance"]
+        pv = self.req("GET", "/api/preview")[1]
+        id_before, data_before = pv["instance"], pv["dataInstance"]
         code, j, _, _ = self.req("POST", "/api/data/refresh")
         self.assertEqual((code, j["ok"], j["changed"]), (200, True, True))
         # the display's own fetch now gets the refreshed file, with no session
@@ -431,7 +558,9 @@ class RoutesTest(BundledFixture):
         self.assertEqual((code, doc["days"][0]["isha"]), (200, "rev 2026-12-01.1"))
         self.assertEqual(self.req("GET", "/display/data/zones.json", cookie=False)[0], 200)
         self.assertEqual(self.req("GET", "/display/data/manifest.json", cookie=False)[1]["revision"], "2026-12-01.1")
-        self.assertNotEqual(self.req("GET", "/api/preview")[1]["instance"], id_before)   # board reloads itself
+        pv = self.req("GET", "/api/preview")[1]
+        self.assertNotEqual(pv["dataInstance"], data_before)   # board reloads itself (outside the azan window)
+        self.assertEqual(pv["instance"], id_before)            # the server itself did not restart
         # other display files still come from the repo
         self.assertEqual(self.req("GET", "/display/index.html", cookie=False)[0], 200)
         # no path trickery out of the data folder

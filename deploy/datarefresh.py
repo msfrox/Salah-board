@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-Salah Board — on-board timetable refresh and go-back (card SB-5, ADR 0002 points 3 and 4).
+Salah Board — on-board timetable refresh and go-back (cards SB-5 and SB-13,
+ADR 0002 points 3 and 4).
 
 Why this exists: a masjid board must be able to take a new ACJU revision from
-pray.gear.lk without a program update, and must never be left with a broken or
+pray.sakina.lk without a program update, and must never be left with a broken or
 half-written timetable. Python standard library only.
 
 Data lives OUTSIDE the repo, next to the config (default ~/.config/salahboard/data/):
@@ -18,10 +19,18 @@ The bundled set in display/data/ is never written. When there is no `active/`
 the active/previous pair means "the bundled set", so going back from the first
 refresh returns to the bundled timetable.
 
-Nothing here runs by itself: the caretaker presses a button (check / refresh / go back).
+The caretaker can press a button (check / refresh / go back), and the board also
+checks by itself (SB-13): serve.py calls Store.auto() every few minutes, and it
+does something only when it is due (every AUTO_EVERY seconds after a check that
+reached the server, AUTO_RETRY after one that did not). It takes a new revision
+through the same refresh() as the button, so every safety above still holds.
+It never retakes a revision the caretaker went back from ("declined"); a manual
+Update clears that. Offline it does nothing and nothing is shown on the board.
+The board page holds its reload while the azan-to-iqamah window (and the salah)
+is on screen (display/js/state.js reloadSafe), so a new timetable never lands then.
 
 Command line (for testing on the board):
-    python3 deploy/datarefresh.py status|check|refresh|rollback
+    python3 deploy/datarefresh.py status|check|refresh|rollback|auto
 """
 import importlib.util
 import json
@@ -30,11 +39,14 @@ import re
 import shutil
 import sys
 import tempfile
+import threading
 import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 BUNDLED = os.path.join(ROOT, "display", "data")
-DEFAULT_URL = "https://pray.gear.lk/data/"
+DEFAULT_URL = "https://pray.sakina.lk/data/"   # SB-11: pray.gear.lk is retiring
+AUTO_EVERY = 12 * 3600   # SB-13: a new revision is picked up within half a day
+AUTO_RETRY = 3600        # offline or the server failed to answer: try again in an hour
 PRAYERS = ("fajr", "sunrise", "luhr", "asr", "magrib", "isha")
 ZONES, MONTHS = 13, 12
 # Files the display may be served from the active set (the data files + their manifest).
@@ -162,6 +174,7 @@ class Store:
         self.base_url = base_url or default_url()
         self.clock = clock
         self.active_dir = None      # path served to the display, or None = bundled
+        self.lock = threading.RLock()   # a button press and the automatic check never overlap
         self.reload()
 
     # ── paths and state ──────────────────────────────────────
@@ -235,14 +248,16 @@ class Store:
             "updateAvailable": bool(latest) and latest != active["revision"],
             "lastChecked": st.get("lastChecked"),
             "online": bool(st.get("online")),
+            "auto": {"every": AUTO_EVERY, "nextCheck": self._stamp(st["autoNext"]) if st.get("autoNext") else None,
+                     "declined": st.get("declined")},
         }
         if st.get("error"):
             out["error"] = st["error"]
         return out
 
     # ── network ──────────────────────────────────────────────
-    def _stamp(self):
-        return time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(self.clock()))
+    def _stamp(self, t=None):
+        return time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(self.clock() if t is None else t))
 
     def _fetch_manifest(self):
         """(manifest dict, raw bytes). Raises Offline / DataError. Records the outcome."""
@@ -266,12 +281,55 @@ class Store:
         return manifest, raw, src
 
     def check(self):
-        manifest, _, _ = self._fetch_manifest()
-        self._save_state(lastChecked=self._stamp(), online=True, error=None,
-                         latest=manifest["revision"])
-        return self.status()
+        with self.lock:
+            manifest, _, _ = self._fetch_manifest()
+            self._save_state(lastChecked=self._stamp(), online=True, error=None,
+                             latest=manifest["revision"])
+            return self.status()
 
     def refresh(self):
+        """The Update button. The caretaker chose it, so it also clears "declined"."""
+        with self.lock:
+            out = self._refresh()
+            self._save_state(declined=None)
+            out["auto"] = self.status()["auto"]
+            return out
+
+    def auto(self):
+        """One step of the automatic check (SB-13). Returns None when not due yet,
+        else {"changed", "message", "host", ...}. Never raises for a network or
+        data problem: offline means "do nothing, try again later"."""
+        with self.lock:
+            now = self.clock()
+            st = self._state()
+            if now < (st.get("autoNext") or 0):
+                return None
+            host = self.base_url
+            try:
+                latest = self.check()["latest"]["revision"]
+                active = self.status()["active"]["revision"]
+                if latest == active:
+                    out = {"changed": False, "message": "Up to date (%s)." % latest}
+                elif latest == st.get("declined"):
+                    out = {"changed": False, "message": "Not taking %s by itself: the caretaker went back from it."
+                           % latest}
+                else:
+                    out = self._refresh()
+                self._save_state(autoNext=now + AUTO_EVERY)
+            except Offline as e:
+                self._save_state(autoNext=now + AUTO_RETRY)
+                out = {"changed": False, "offline": True, "message": str(e)}
+            except DataError as e:
+                # The server answered but the set was refused: no point fetching it hourly.
+                self._save_state(autoNext=now + (AUTO_EVERY if self._state().get("online") else AUTO_RETRY))
+                out = {"changed": False, "message": str(e)}
+            except OSError as e:     # disk trouble: nothing was swapped (refresh cleans up)
+                self._save_state(autoNext=now + AUTO_RETRY)
+                out = {"changed": False, "message": "Could not update: %s" % e}
+            out["host"] = host
+            return out
+
+    def _refresh(self):
         manifest, raw, src = self._fetch_manifest()
         rev = manifest["revision"]
         self._save_state(lastChecked=self._stamp(), online=True, error=None, latest=rev)
@@ -330,7 +388,12 @@ class Store:
             shutil.rmtree(discard, ignore_errors=True)
 
     def rollback(self):
-        """previous <-> active. A missing side means the bundled timetable."""
+        """previous <-> active. A missing side means the bundled timetable.
+        The revision gone back from is "declined": the automatic check won't retake it."""
+        with self.lock:
+            return self._rollback()
+
+    def _rollback(self):
         st = self.status()
         if not st["previous"]:
             raise DataError("There is no earlier timetable to go back to. Nothing was changed.")
@@ -350,13 +413,14 @@ class Store:
         if has_active:
             os.rename(swap, self.previous)
         self.reload()
+        self._save_state(declined=was)
         now = self.status()["active"]["revision"]
         return {"changed": True, "message": "Went back from timetable %s to %s. The board screen reloads by itself."
                 % (was, now), **self.status()}
 
 
 def _main(argv):
-    if not argv or argv[0] not in ("status", "check", "refresh", "rollback"):
+    if not argv or argv[0] not in ("status", "check", "refresh", "rollback", "auto"):
         print(__doc__.split("Command line")[1].strip())
         return 2
     store = Store()
@@ -365,6 +429,9 @@ def _main(argv):
     except DataError as e:
         print(e)
         return 1
+    if out is None:
+        print("Not due yet; the next automatic check is at %s." % store.status()["auto"]["nextCheck"])
+        return 0
     print(out.get("message") or json.dumps(out, indent=2))
     return 0
 

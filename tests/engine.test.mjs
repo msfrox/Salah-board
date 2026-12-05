@@ -239,3 +239,8 @@ test('hijriInfo flips to the next Hijri day after Maghrib when flipAtMaghrib', (
   assert.notEqual(after.text, before.text);
   assert.match(before.text, /^\d+ .+ \d{4} AH$/);
 });
+
+test('SBState.reloadSafe: a new timetable never reloads the page from azan to the end of salah (SB-13)', () => {
+  for (const s of ['AZAN', 'BETWEEN', 'IQAMAH', 'SALAH', 'JUMUAH', 'KHUTBAH']) assert.strictEqual(S.reloadSafe(s), false, s);
+  for (const s of ['NORMAL', 'AFTER', 'LUHA_WAIT', 'LUHA_OPEN', 'NIGHT']) assert.strictEqual(S.reloadSafe(s), true, s);
+});
