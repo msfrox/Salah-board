@@ -8,11 +8,11 @@ Questions for Shehan are on the questions page (`q open "Salah-board"`), not in 
 - SB-14 transitions are OFF by default (`transitions.mode`; `?transitions=lively|fade|off`). Shehan will test live
   and only come back if there are issues; SB-14 is parked as done.
 - The live board does NOT have v0.11.0 until Shehan does Check, Update, Reload on it. Build sessions never push to it.
-- Tests: `node --test tests/*.test.mjs` (22) · `python3 -m unittest discover -s tests -p 'test_*.py'` (57) · `python3 -m unittest discover -s tools -p 'test_*.py'` (10).
+- Tests: `node --test tests/*.test.mjs` (22) · `python3 -m unittest discover -s tests -p 'test_*.py'` (57) · `python3 -m unittest discover -s tools -p 'test_*.py'` (14).
 
 ## Next
 - After Shehan updates the board: `journalctl` for the server shows `timetable auto-check (https://pray.sakina.lk/data/)` within ~5 min; then SB-11's last step (tell Prayer-Time-Site gear.lk can retire, PT-6).
-- **SB-15, ready to build (Sonnet):** the timetable inside the release is two revisions behind (zone 05 and zone 10 May wrong; zone 01 fine). Re-bundle from pray.sakina.lk and add a release check. Planned 6 Dec, Prayer-Time-Site ADR 0001 Amendment 1.
+- **SB-15 built 6 Dec** on branch `claude/sb-15-release-check-966d6e` (bundle is `2026-11-26.3`; `sync-data.py --check-published` added to RELEASING). Not merged, pushed or tagged. A release needs Shehan's go; the board takes it on Check, Update, Reload.
 - SB-8 parked (hall photos); SB-9 part 2 needs a box (no Kotlin until then).
 
 ## Checked
