@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Sync the bundled ACJU timetable (display/data/) from pray.gear.lk's published contract.
+"""Sync the bundled ACJU timetable (display/data/) from pray.sakina.lk's published contract.
 
 Replaces tools/sync-data.ps1 (ADR 0002). Python standard library only.
 
     sync-data.py --from ../Prayer-Time-Site/data     copy from a local checkout
-    sync-data.py --url https://pray.gear.lk/data/    download
+    sync-data.py --url https://pray.sakina.lk/data/    download
     sync-data.py --check                             verify the bundle against its manifest
+    sync-data.py --url                               download from the default, https://pray.sakina.lk/data/
     --engine                                         also refresh display/js/pt-core.js
+    sync-data.py --check-published                   is the bundle the live revision? exit 0 equal, 1 behind,
+                                                     2 could not reach the site (never passes silently)
 
 The source's manifest.json lists every file with its SHA-256. Every file is verified
 against it BEFORE anything in display/data/ is touched; a mismatch or a short download
@@ -68,7 +71,10 @@ class DirSource:
             return f.read()
 
 
-# pray.gear.lk's edge refuses Python's default "Python-urllib/x.y" agent with a
+DEFAULT_URL = "https://pray.sakina.lk/data/"
+
+
+# pray.sakina.lk's edge refuses Python's default "Python-urllib/x.y" agent with a
 # 403 (found 18 Nov 2026); a named agent is let through. Shared by the board's
 # on-board refresh (deploy/datarefresh.py), which reuses this class.
 USER_AGENT = "SalahBoard-sync/1 (open-source masjid prayer display)"
@@ -215,13 +221,69 @@ def check(dest=DEST):
     return problems
 
 
+def check_published(base, dest=DEST, engine_dest=ENGINE_DEST):
+    """Compare the bundle with the live publication. 0 equal, 1 behind, 2 could not check."""
+    src = UrlSource(base)
+    try:
+        raw = src.read("manifest.json")
+        if raw is None:
+            raise SyncError("%smanifest.json: not found" % src.base)
+        live = json.loads(raw)
+        live_files = {e["path"]: e["sha256"] for e in live["files"] if WANTED.match(e["path"])}
+        live_rev = live.get("revision", "?")
+        live_engine = src.engine()
+    except (SyncError, ValueError, KeyError, TypeError) as e:
+        print("published check: could not check (%s)" % e)
+        return 2
+    try:
+        with open(os.path.join(dest, "manifest.json"), "rb") as f:
+            mine = json.load(f)
+        mine_rev = mine.get("revision", "?")
+    except (OSError, ValueError):
+        mine, mine_rev = {"files": []}, "(no manifest)"
+    problems = []
+    for name, digest in sorted(live_files.items()):
+        p = os.path.join(dest, name)
+        if not os.path.isfile(p):
+            problems.append("missing from the bundle: %s" % name)
+        else:
+            with open(p, "rb") as f:
+                if sha256(f.read()) != digest:
+                    problems.append("differs from the published file: %s" % name)
+    for n in sorted(os.listdir(dest)) if os.path.isdir(dest) else []:
+        if WANTED.match(n) and n not in live_files:
+            problems.append("not published: %s" % n)
+    if mine_rev != live_rev:
+        problems.insert(0, "revision differs")
+    try:
+        with open(engine_dest, "rb") as f:
+            if f.read() != live_engine:
+                problems.append("display/js/pt-core.js differs from the site's")
+    except OSError:
+        problems.append("display/js/pt-core.js is missing")
+    if problems:
+        print("published check: BEHIND. bundle %s, published %s" % (mine_rev, live_rev))
+        for p in problems[:12]:
+            print("  " + p)
+        if len(problems) > 12:
+            print("  ... and %d more" % (len(problems) - 12))
+        print("fix: python3 tools/sync-data.py --url --engine")
+        return 1
+    print("published check: ok (revision %s, %d files, pt-core.js equal)" % (live_rev, len(live_files)))
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--from", dest="from_dir", metavar="DIR", help="local Prayer-Time-Site data/ folder")
-    g.add_argument("--url", metavar="BASE", help="published data base, e.g. https://pray.gear.lk/data/")
+    g.add_argument("--url", metavar="BASE", nargs="?", const=DEFAULT_URL,
+                   help="published data base (default %s)" % DEFAULT_URL)
     ap.add_argument("--engine", action="store_true", help="also refresh display/js/pt-core.js")
     ap.add_argument("--check", action="store_true", help="verify display/data against its manifest; exit 0/1")
+    ap.add_argument("--check-published", action="store_true",
+                    help="compare the bundle with the live manifest and pt-core.js; exit 0 equal, 1 behind, 2 unreachable")
+    ap.add_argument("--engine-dest", default=ENGINE_DEST, help=argparse.SUPPRESS)
     ap.add_argument("--dest", default=DEST, help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
 
@@ -231,6 +293,9 @@ def main(argv=None):
             print(p)
         print("data check: %s" % ("FAILED (%d problem(s))" % len(problems) if problems else "ok"))
         return 1 if problems else 0
+
+    if a.check_published:
+        return check_published(a.url or DEFAULT_URL, a.dest, a.engine_dest)
 
     if not (a.from_dir or a.url):
         ap.error("give --from DIR, --url BASE, or --check")

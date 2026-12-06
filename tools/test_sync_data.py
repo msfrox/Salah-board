@@ -97,5 +97,49 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(sd.main(["--from", src, "--dest", self.dest]), 0)
         self.assertEqual(sd.check(self.dest), [])
 
+class PublishedCheckTests(unittest.TestCase):
+    """--check-published against a local fake site (no network)."""
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dest = os.path.join(self.tmp.name, "data"); os.makedirs(self.dest)
+        self.engine = os.path.join(self.tmp.name, "pt-core.js")
+        open(self.engine, "wb").write(b"// engine\n")
+        for k, v in FILES.items(): open(os.path.join(self.dest, k), "wb").write(v)
+        open(os.path.join(self.dest, "manifest.json"), "wb").write(
+            json.dumps(make_manifest(FILES)).encode())
+    def tearDown(self): self.tmp.cleanup()
+
+    def site(self, files=FILES, rev="2026-01-01.1", engine=b"// engine\n"):
+        pub = dict(files); pub["manifest.json"] = json.dumps(make_manifest(files, rev)).encode()
+        pub["../assets/js/pt-core.js"] = engine
+        s = Server({"data/" + k: v for k, v in pub.items() if not k.startswith("..")}
+                   | {"assets/js/pt-core.js": engine}); self.addCleanup(s.close)
+        return s.url + "data/"
+
+    def run_check(self, url):
+        return sd.main(["--check-published", "--url", url, "--dest", self.dest, "--engine-dest", self.engine])
+
+    def test_equal_exits_0(self):
+        self.assertEqual(self.run_check(self.site()), 0)
+
+    def test_behind_by_one_file_exits_1_and_names_it(self):
+        newer = dict(FILES); newer["zone01-02.json"] = b'{"zone":"01","m":2,"fixed":1}\n'
+        import io, contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = self.run_check(self.site(newer, rev="2026-02-02.1"))
+        self.assertEqual(code, 1)
+        out = buf.getvalue()
+        self.assertIn("zone01-02.json", out); self.assertNotIn("zone01-01.json", out)
+        self.assertIn("2026-02-02.1", out)
+
+    def test_engine_differs_exits_1(self):
+        self.assertEqual(self.run_check(self.site(engine=b"// newer\n")), 1)
+
+    def test_unreachable_exits_2(self):
+        s = Server({}); url = s.url; s.close()   # nothing listens on this port now
+        self.assertEqual(self.run_check(url + "data/"), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

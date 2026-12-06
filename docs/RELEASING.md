@@ -25,10 +25,17 @@ notes.
 node --test tests/*.test.mjs                              # engine (20)
 python3 -m unittest discover -s tests -p 'test_*.py'      # settings API, PIN, releases
 python3 -m unittest discover -s tools -p 'test_*.py'      # data sync
-python3 tools/sync-data.py --check                        # bundled timetable vs manifest
+python3 tools/sync-data.py --check                        # bundled timetable vs its own manifest
+python3 tools/sync-data.py --check-published              # bundled timetable and pt-core.js vs pray.sakina.lk
 ```
 
 All must pass. A failing `--check` also makes boards refuse the release.
+
+`--check-published` needs internet. Exit 0: the bundle is the live revision. Exit 1: it is
+behind; **do not tag**. Run `python3 tools/sync-data.py --url --engine`, run the tests, commit,
+and check again. Exit 2: the site could not be reached ("could not check"); the release
+waits, or the person tagging writes in the tag message that the published check could not run.
+(Prayer-Time-Site ADR 0001, Amendment 1, rule 5.)
 
 ### 2. Day walk at 1366×768, every theme
 

@@ -4,7 +4,7 @@ Open-source masjid prayer display for Sri Lanka (ACJU timetable, Shafi'i).
 Web display (`display/`) run as a Linux Debian kiosk (`deploy/`) — the interim
 board; an Android TV box (`android/`) is the target, waiting for a suitable box
 (`decisions/0001-…`, Amendment 1).
-Sister project: **pray.gear.lk** (`Prayer-Time-Site`) — same data,
+Sister project: **pray.sakina.lk** (`Prayer-Time-Site`) — same data,
 same ethos.
 
 ## Golden rules — do not violate
@@ -13,7 +13,7 @@ same ethos.
    step. It must run by serving `display/` with any static server.
 2. **Offline-first.** All 13 zones × 12 months of ACJU data are bundled in
    `display/data/`. The app must never *require* internet. Online is only
-   for NTP time sync and optional data refresh from pray.gear.lk.
+   for NTP time sync and optional data refresh from pray.sakina.lk.
 3. **The shell stays thin.** (Applies equally to `serve.py` and the shell scripts.) Native code only does what the web layer can't:
    kiosk/boot/WebView, admin HTTP server, hotspot, time offset, brightness,
    watchdog. Display logic never goes in Kotlin.
@@ -26,7 +26,7 @@ same ethos.
    with source references (hadith numbers). Never invent content; flag
    anything unsourced for review. Shafi'i / ACJU conventions apply.
 8. **Prayer keys everywhere:** `fajr, sunrise, luhr, asr, magrib, isha` —
-   exactly matching the pray.gear.lk data files. Don't rename.
+   exactly matching the pray.sakina.lk data files. Don't rename.
 
 ## How to work (every session)
 
@@ -60,7 +60,7 @@ android/            Kotlin shell — the target, waiting for a box (ADR 0001 Amd
 docs/               SPEC, ARCHITECTURE, CONFIG-SCHEMA, MILESTONES, HARDWARE, RELEASING,
                     LOCAL-CONTEXT (local practice + owner preferences — read first).
 tools/sync-data.py  Syncs data (+ manifest, SHA-256 check) from a sibling Prayer-Time-Site
-                    checkout (--from) or https://pray.gear.lk/data/ (--url).
+                    checkout (--from) or https://pray.sakina.lk/data/ (--url).
 ```
 
 ## Data notes
