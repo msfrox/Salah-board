@@ -123,7 +123,7 @@ touch ~/.config/salahboard/reset-pin      # clear it; works while the server run
 ```
 
 Refreshed prayer timetable (card SB-5, `deploy/datarefresh.py`): the settings page can download a
-newer ACJU set from pray.gear.lk. It is kept outside the repo, so a program update never touches it:
+newer ACJU set from pray.sakina.lk. It is kept outside the repo, so a program update never touches it:
 
 ```sh
 ls ~/.config/salahboard/data/             # active/  previous/  state.json

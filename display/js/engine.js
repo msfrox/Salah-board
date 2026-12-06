@@ -1,7 +1,7 @@
 /* ============================================================
    Salah Board — engine.js
    DOM-agnostic engine, built on the vendored pt-core.js (global `PT`,
-   copied unmodified from pray.gear.lk by tools/sync-data.py --engine;
+   copied unmodified from pray.sakina.lk by tools/sync-data.py --engine;
    see decisions/0002). PT supplies time parsing, month-data loading,
    row lookup, prayer keys, Hijri month names. This file adds only
    Salah-board's own logic: iqamah rules, the Jumu'ah plan, Ramadan

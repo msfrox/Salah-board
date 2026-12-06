@@ -55,7 +55,7 @@ admin/     (served by serve.py) settings panel web UI, edited from a phone.
 docs/      Full spec, architecture, config schema, milestones, hardware guide.
 ```
 
-Prayer-time data is bundled from [pray.gear.lk](https://pray.gear.lk)
+Prayer-time data is bundled from [pray.sakina.lk](https://pray.sakina.lk)
 (sister project) — 13 ACJU zones × 12 months of static JSON, transcribed
 from official ACJU timetables. Times are solar-based and valid every year,
 so the app never *needs* the internet.
@@ -64,7 +64,7 @@ so the app never *needs* the internet.
 
 ```bash
 # 1. Refresh the timetable data (optional: it is already bundled)
-python3 tools/sync-data.py --check   # or --from ../Prayer-Time-Site/data, or --url https://pray.gear.lk/data/
+python3 tools/sync-data.py --check   # or --from ../Prayer-Time-Site/data, or --url https://pray.sakina.lk/data/
 
 # 2. Serve the repo (any static server; this one adds no-cache headers)
 python3 deploy/serve.py 8080
@@ -91,7 +91,7 @@ real auto-starting kiosk, see [`deploy/`](deploy/README.md).
 
 - **Code:** GPL-3.0 — free forever; derivatives must stay open.
 - **Timetable data:** transcribed from official ACJU timetables via
-  [pray.gear.lk](https://pray.gear.lk) (CC BY-NC-SA 4.0). We do not
+  [pray.sakina.lk](https://pray.sakina.lk) (CC BY-NC-SA 4.0). We do not
   calculate prayer times; ACJU is the single source of truth.
 - **Religious content** (duas, reminders): sourced with references
   (see `display/content/`); verify with your local ulama before release.
