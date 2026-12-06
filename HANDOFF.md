@@ -12,6 +12,7 @@ Questions for Shehan are on the questions page (`q open "Salah-board"`), not in 
 
 ## Next
 - After Shehan updates the board: `journalctl` for the server shows `timetable auto-check (https://pray.sakina.lk/data/)` within ~5 min; then SB-11's last step (tell Prayer-Time-Site gear.lk can retire, PT-6).
+- **SB-15, ready to build (Sonnet):** the timetable inside the release is two revisions behind (zone 05 and zone 10 May wrong; zone 01 fine). Re-bundle from pray.sakina.lk and add a release check. Planned 6 Dec, Prayer-Time-Site ADR 0001 Amendment 1.
 - SB-8 parked (hall photos); SB-9 part 2 needs a box (no Kotlin until then).
 
 ## Checked

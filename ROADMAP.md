@@ -35,6 +35,7 @@ One line per item. Full cards are in `TASKS.md`. The original milestone specs (M
 | SB-9 | Android: box checklist now; finish the shell once a box is found | Opus | part 1 done 2026-11-18 (`docs/HARDWARE.md`); part 2 needs a box |
 | SB-10 | Ready for other masjids: first-run setup, no masjid-specific defaults, setup guide | Opus | done 2026-11-18 (not verified on a fresh board) |
 | SB-11 | Read prayer data from pray.sakina.lk | Sonnet | merged and tagged v0.11.0 2026-12-06; not yet confirmed on the board |
+| SB-15 | The release carries the current timetable and refuses a stale one (PT ADR 0001 Amdt 1) | Sonnet | carded 2026-12-06, not built |
 | SB-13 | The timetable refreshes itself | Opus | merged and tagged v0.11.0 2026-12-06 (tests with the clock moved; not on the board until he updates it) |
 
 Also shipped after SB-10 (commits only, now recorded): v0.10.0 pushed and tagged 20 Nov; the board's hotspot starts
