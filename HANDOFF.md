@@ -1,4 +1,4 @@
-# HANDOFF — Salah Board (2026-12-06)
+# HANDOFF — Salah Board (2026-12-07)
 
 Questions for Shehan are on the questions page (`q open "Salah-board"`), not in this repo.
 
@@ -12,6 +12,9 @@ Questions for Shehan are on the questions page (`q open "Salah-board"`), not in 
 - A `vX.Y.Z` tag runs no CI (release.yml is `android-v*` only); boards pick the tag up themselves.
 
 ## Next
+- v1.0.0 (K35, 7 Dec): checklist steps 1-2 pass, 3-4 need the spare tablet, so not tagged; waits on question K35b (`docs/RELEASING.md` "Release checks").
+- Updating the live board (K29, "this week", back 13 Dec): steps in `docs/RELEASING.md` §6.
+- Possible fix: a long pinned notice wraps to two lines in the default theme (LOCAL-CONTEXT §4 says shrink).
 - After Shehan updates the board: `journalctl` for the server shows `timetable auto-check (https://pray.sakina.lk/data/)` within ~5 min; then SB-11's last step (tell Prayer-Time-Site gear.lk can retire, PT-6).
 - No GitHub release notes written for v0.11.1 (RELEASING.md §5); add if wanted.
 - SB-8 parked (hall photos); SB-9 part 2 needs a box (no Kotlin; `DataRefresh.kt` still names pray.gear.lk).

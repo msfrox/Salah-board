@@ -100,3 +100,47 @@ from step 3.
 
 Shehan updates the masjid's board himself, from its settings page, after the
 spare tablet has run the release for a day. Build sessions never push to it.
+
+#### Updating the live board (the first time, from a board older than v0.9.0)
+
+For a board with no PIN screen yet. Set the PIN **before** the board restarts on the
+new code, so nobody else can choose it first. Join the laptop and the board to your
+phone's hotspot, SSH to the board as the kiosk user (not root), then:
+
+```bash
+cd ~/Salah-board
+git status --short                 # must be empty; if not: git stash
+git rev-parse --short HEAD         # note it: this is the way back
+git pull --ff-only
+python3 deploy/pinauth.py set      # 6-12 digits, typed twice
+python3 tools/sync-data.py --check # must say "data check: ok"
+sudo systemctl restart salahboard-server
+```
+
+Then on a phone: `http://<board>:8080/admin/` asks for the PIN, and the display still
+updates. If anything is wrong: `git checkout <the noted commit>` and restart the
+service again (`config.json` is untouched either way).
+
+A board that already shows a version line on Settings > Network needs none of this:
+**Check for a new version**, **Update**, **Reload board**.
+
+## Release checks
+
+### v1.0.0, checked 7 Dec 2026 on `21c6823`: not tagged yet
+
+Shehan, 7 Dec 2026 (question K35): "Check the list now and tag it if it passes."
+
+| Step | Result |
+|---|---|
+| 1. Tests | Pass: 22 node, 57 and 14 python; `--check` 0; `--check-published` 0 (2026-11-26.3, 157 files, engine equal) |
+| 2. Day walk 1366x768 | Pass in headless Chromium, 96 screens, four themes, every listed time and state, Ramadan: no script errors, nothing off screen or overlapping |
+| 3. Airplane test on a spare tablet | **Not run**: needs the hardware |
+| 4. Update path on a spare tablet | **Not run**: needs the hardware (the scratch-clone update and rollback tests in step 1 pass) |
+
+Seen in step 2, not blocking: in the default theme a long pinned notice (80 characters)
+wraps to two lines; `docs/LOCAL-CONTEXT.md` section 4 says it should shrink instead.
+Also still open: SB-8 (hall sizing, parked) and the language packs say `reviewed: false`.
+So no `v1.0.0` tag; the choice is question K35b.
+
+Question K29 (update the live board), Shehan, 7 Dec 2026: "I will do it this week."
+Back on 13 Dec.
