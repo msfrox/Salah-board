@@ -1,4 +1,4 @@
-# HANDOFF — Salah Board (2026-12-07)
+# HANDOFF — Salah Board (2026-12-08)
 
 Questions for Shehan are on the questions page (`q open "Salah-board"`), not in this repo.
 
@@ -12,7 +12,7 @@ Questions for Shehan are on the questions page (`q open "Salah-board"`), not in 
 - A `vX.Y.Z` tag runs no CI (release.yml is `android-v*` only); boards pick the tag up themselves.
 
 ## Next
-- v1.0.0 (K35, 7 Dec): checklist steps 1-2 pass, 3-4 need the spare tablet, so not tagged; waits on question K35b (`docs/RELEASING.md` "Release checks").
+- v1.0.0 tagged and pushed 8 Dec (K35b, "Tag 1.0.0 now"); the tablet checks (steps 3-4) were not run. The live board gets it with Check, Update, Reload (K29).
 - Updating the live board (K29, "this week", back 13 Dec): steps in `docs/RELEASING.md` §6.
 - Possible fix: a long pinned notice wraps to two lines in the default theme (LOCAL-CONTEXT §4 says shrink).
 - After Shehan updates the board: `journalctl` for the server shows `timetable auto-check (https://pray.sakina.lk/data/)` within ~5 min; then SB-11's last step (tell Prayer-Time-Site gear.lk can retire, PT-6).

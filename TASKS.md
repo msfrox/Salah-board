@@ -122,6 +122,10 @@ Done when: in a scratch clone with two fake tags, update moves to the newer and 
 returns; an update with a dirty tree fails cleanly with a message the caretaker can read;
 `RELEASING.md` exists.
 Don't: tag v1.0.0. That is Shehan's, after SB-8 and the reviews. Not verified on the board.
+**v1.0.0, 8 Dec 2026:** Shehan, 7 Dec (question K35b): "A. Tag 1.0.0 now; the release note says the two tablet
+checks were not run." Tagged `v1.0.0` on 8 Dec (steps 1 re-run on the tagged commit and passing; step 2 from 7 Dec on
+`21c6823`, docs-only since; steps 3-4, the airplane and update tests on a spare tablet, not run), pushed. SB-8 and the
+language-pack reviews stay open.
 
 ### SB-8 — Theme sizing in the hall; caretaker guide        [Opus] · effort medium · ~2 h
 **Status 2026-11-21:** Not started; parked by Shehan on 20 Nov ("later"). Needs hall photos.
