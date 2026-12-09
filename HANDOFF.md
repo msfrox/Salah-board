@@ -28,7 +28,7 @@ Questions for Shehan are on the questions page (`q open "Salah-board"`), not in 
 
 ## Gotchas
 - Read `docs/LOCAL-CONTEXT.md` first. pray.gear.lk 403s Python's default user agent; keep a User-Agent on download code.
-- The old "decided on default" list (SB-4, SB-7, SB-10, SB-13) is in git history: `git show 25a6c15:HANDOFF.md`.
+- The old "decided on default" list (SB-4, SB-7, SB-10, SB-13) is in git history: `git show 6062643:HANDOFF.md`.
 
 ## Resume
 Continue Salah-board according to /project-playbook — read ROADMAP.md and HANDOFF.md, then check `q answers`. Model: opus · Effort: medium.

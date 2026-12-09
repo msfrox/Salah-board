@@ -130,10 +130,10 @@ A board that already shows a version line on Settings > Network needs none of th
 
 Shehan, 7 Dec 2026 (question K35b): "A. Tag 1.0.0 now; the release note says the two tablet checks were not run."
 Step 1 re-run on the tagged commit on 8 Dec: 22 node, 57 and 14 python tests pass; `--check` 0; `--check-published`
-0 (2026-11-26.3, 157 files, pt-core.js equal). Step 2 is the 7 Dec walk below (only docs changed since `21c6823`).
+0 (2026-11-26.3, 157 files, pt-core.js equal). Step 2 is the 7 Dec walk below (only docs changed since `04dcae1`).
 Steps 3 and 4 were **not run** (no spare tablet); the tag message says so.
 
-### v1.0.0, checked 7 Dec 2026 on `21c6823`
+### v1.0.0, checked 7 Dec 2026 on `04dcae1`
 
 Shehan, 7 Dec 2026 (question K35): "Check the list now and tag it if it passes."
 

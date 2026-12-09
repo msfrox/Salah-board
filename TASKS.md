@@ -13,7 +13,7 @@ only the real board can show is written "not verified on the board".
 ---
 
 ### SB-1 — Make the docs describe the project that exists   [Sonnet] · effort medium · ~1 h
-**Status 2026-11-18:** Done (`4ac89e2`). Taken from the commits, 2026-11-19 docs pass; the card's own Done-when was not re-run.
+**Status 2026-11-18:** Done (`c7b3f74`). Taken from the commits, 2026-11-19 docs pass; the card's own Done-when was not re-run.
 Why: README, CLAUDE.md and MILESTONES describe an Android product; a Linux kiosk is what
 runs (ADR 0001). The next session would otherwise start in the wrong place.
 Context to read: `decisions/0001-…`, `README.md`, `CLAUDE.md`, `docs/MILESTONES.md`,
@@ -24,7 +24,7 @@ Done when: README's status line and "runs on" text match ADR 0001; `CLAUDE.md` "
 Don't: delete `android/` or any doc.
 
 ### SB-2 — `tools/sync-data.py`                            [Sonnet] · effort medium · ~1.5 h
-**Status 2026-11-18:** Done (`0bd72e9`). Taken from the commits, 2026-11-19 docs pass; the card's own Done-when was not re-run.
+**Status 2026-11-18:** Done (`dcc09d9`). Taken from the commits, 2026-11-19 docs pass; the card's own Done-when was not re-run.
 Why: the sync tool is PowerShell with a Windows path and no integrity check (ADR 0002).
 Context to read: `decisions/0002-…`, `tools/sync-data.ps1`, Prayer-Time-Site
 `decisions/0001-…` and `data/SCHEMA.md` (once PT-1 exists).
@@ -39,7 +39,7 @@ replaced) and a partial download; runs under plain `python3` with no installs.
 Don't: reformat the JSON files; checksums must match the source byte for byte.
 
 ### SB-3 — Vendor `pt-core.js`; engine becomes an extension   [Sonnet] · effort medium · ~3 h
-**Status 2026-11-18:** Done (`1878137`, `f2ab45d`, `a4d1bf9`). Taken from the commits, 2026-11-19 docs pass; the card's own Done-when was not re-run.
+**Status 2026-11-18:** Done (`dfd1eef`, `e47aa8f`, `79d47c1`). Taken from the commits, 2026-11-19 docs pass; the card's own Done-when was not re-run.
 Why: the engine is a drifting hand copy of the site's (ADR 0002 point 5).
 Context to read: `decisions/0002-…`, `display/js/engine.js`, `display/js/state.js`,
 Prayer-Time-Site `assets/js/pt-core.js` and `assets/js/PT-CORE.md`.
@@ -55,7 +55,7 @@ Don't: start before PT-3 is merged (the site's file needs `PT.configure`); if it
 stop after the characterisation tests and commit those. Don't edit the vendored file.
 
 ### SB-4 — Caretaker PIN on the settings API               [Opus] · effort medium · ~2.5 h
-**Status 2026-11-18:** Done (`a3e0c59`). Taken from the commits, 2026-11-19 docs pass; the card's own Done-when was not re-run.
+**Status 2026-11-18:** Done (`ac55068`). Taken from the commits, 2026-11-19 docs pass; the card's own Done-when was not re-run.
 Why: every `/api/*` route on the board is open to the whole network (ADR 0001 point 5).
 Context to read: `decisions/0001-…`, `deploy/serve.py` (all routes), `admin/` (how it calls
 the API), `deploy/linux/install-kiosk.sh`, `docs/CONFIG-SCHEMA.md`.
@@ -76,7 +76,7 @@ first-run flow (a masjid with no network must still reach settings). Not verifie
 board until Shehan updates it.
 
 ### SB-5 — On-board timetable refresh                       [Opus] · effort medium · ~3 h
-**Status 2026-11-18:** Done (`a5abbae`, `ce76f2d`). Taken from the commits, 2026-11-19 docs pass; the card's own Done-when was not re-run.
+**Status 2026-11-18:** Done (`ebe1a0f`, `558bda5`). Taken from the commits, 2026-11-19 docs pass; the card's own Done-when was not re-run.
 **Needs Prayer-Time-Site PT-1 live at `https://pray.gear.lk/data/manifest.json`.**
 Why: a board must be able to take an ACJU revision without a program update (ADR 0002).
 Context to read: `decisions/0002-…` points 3 and 4, `deploy/serve.py`, `display/js/engine.js`
@@ -92,7 +92,7 @@ refresh).
 Don't: refresh automatically. Don't write inside the repo folder.
 
 ### SB-6 — Content review sheets                            [Sonnet] · effort medium · ~1.5 h
-**Status 7 Dec 2026:** done (d7af13b, on main): `tools/review-content.py` exports and imports the review sheets; sheets are in `review/content/`; packs stay `reviewed: false` until a reviewer returns a sheet. Detail 2026-11-21: built here: a shared review tool does not exist yet, so `tools/review-content.py`
+**Status 7 Dec 2026:** done (6080228, on main): `tools/review-content.py` exports and imports the review sheets; sheets are in `review/content/`; packs stay `reviewed: false` until a reviewer returns a sheet. Detail 2026-11-21: built here: a shared review tool does not exist yet, so `tools/review-content.py`
 (+ `review-content.sh`, tests in `tools/test_review_content.py`) is self-contained and stdlib-only; fold it into a shared review tool later if other masjids want one. Sheets are in `review/content/` (en, ta, si; 63 rows each, unreviewed
 and unedited). The packs still say `reviewed: false` because no reviewer has returned a sheet: `meta.reviewed`
 flips only on an import with `--reviewer` and a complete sheet. Shehan said (18 Nov) the duas were reviewed with
@@ -108,7 +108,7 @@ Don't: correct, add or "improve" any dua or translation. Unsourced text is liste
 reviewer, never fixed.
 
 ### SB-7 — Release by tag; update to the newest tag         [Opus] · effort medium · ~2.5 h
-**Status 2026-11-18:** Done (`29d1fcd`). Taken from the commits, 2026-11-19 docs pass; the card's own Done-when was not re-run.
+**Status 2026-11-18:** Done (`ec936b2`). Taken from the commits, 2026-11-19 docs pass; the card's own Done-when was not re-run.
 Why: the Update button pulls `main`, so work in progress can reach a masjid (ADR 0001 point 4).
 Context to read: `decisions/0001-…`, `deploy/serve.py` (`_update`), `deploy/linux/firstboot.sh`,
 `deploy/linux/install-kiosk.sh`, `deploy/linux/INSTALL-DEBIAN.md`.
@@ -124,7 +124,7 @@ returns; an update with a dirty tree fails cleanly with a message the caretaker 
 Don't: tag v1.0.0. That is Shehan's, after SB-8 and the reviews. Not verified on the board.
 **v1.0.0, 8 Dec 2026:** Shehan, 7 Dec (question K35b): "A. Tag 1.0.0 now; the release note says the two tablet
 checks were not run." Tagged `v1.0.0` on 8 Dec (steps 1 re-run on the tagged commit and passing; step 2 from 7 Dec on
-`21c6823`, docs-only since; steps 3-4, the airplane and update tests on a spare tablet, not run), pushed. SB-8 and the
+`04dcae1`, docs-only since; steps 3-4, the airplane and update tests on a spare tablet, not run), pushed. SB-8 and the
 language-pack reviews stay open.
 
 ### SB-8 — Theme sizing in the hall; caretaker guide        [Opus] · effort medium · ~2 h
@@ -142,7 +142,7 @@ settings tab.
 Don't: apply the default theme's 2.05× to the others (their layouts were not designed for it).
 
 ### SB-9 — Android: find the box, then finish the shell     [Opus] · effort medium · ~1 h now, more later
-**Status 2026-11-18:** Part 1 done (the Android box shop checklist); the rest of the card has no commit (`2ac6eee`). Taken from the commits, 2026-11-19 docs pass; the card's own Done-when was not re-run.
+**Status 2026-11-18:** Part 1 done (the Android box shop checklist); the rest of the card has no commit (`c44c0b6`). Taken from the commits, 2026-11-19 docs pass; the card's own Done-when was not re-run.
 **Needs Shehan to find a box.** Shehan, 18 Nov 2026: "android is not parked. the linux is a
 stop gap till i find the right android box. sadly still havent found it yet." (ADR 0001,
 Amendment 1.)
@@ -172,7 +172,7 @@ ticked on the chosen box.)
 Don't: start Kotlin work before a box is chosen. Don't move display logic into Kotlin.
 
 ### SB-10 — Ready for other masjids                         [Opus] · effort medium · ~3 h
-**Status 2026-11-18:** Done (first-run setup and SETUP-GUIDE.md) (`3e2c037`, `3a4cec4`). Taken from the commits, 2026-11-19 docs pass; the card's own Done-when was not re-run.
+**Status 2026-11-18:** Done (first-run setup and SETUP-GUIDE.md) (`de07ea9`, `b4048a3`). Taken from the commits, 2026-11-19 docs pass; the card's own Done-when was not re-run.
 Shehan, 18 Nov 2026: "yes right now only one masjidh but make it so i can give this to
 others so they can use in their masjidhs as well."
 Why: today some of this masjid's choices are built in as defaults, and the setup guides
@@ -205,7 +205,7 @@ only the repo walk it and list where it got stuck).
 Don't: change this masjid's live behaviour: its saved config keeps its values.
 
 ### SB-11 — Read prayer data from pray.sakina.lk              [Sonnet] · effort low · ~30 min
-**Status 7 Dec 2026:** built (c8b6b32); waiting on his live board update, K29, then confirm the log shows pray.sakina.lk. Detail 5 Dec: built with SB-13 (`DEFAULT_URL` in `deploy/datarefresh.py`; the admin card and api.md say pray.sakina.lk; the auto-check log line names the host). Not pushed. Still to do: confirm on the box after Shehan updates it, then tell the Prayer-Time-Site session gear.lk can retire (PT-6).
+**Status 7 Dec 2026:** built (1ccfda6); waiting on his live board update, K29, then confirm the log shows pray.sakina.lk. Detail 5 Dec: built with SB-13 (`DEFAULT_URL` in `deploy/datarefresh.py`; the admin card and api.md say pray.sakina.lk; the auto-check log line names the host). Not pushed. Still to do: confirm on the box after Shehan updates it, then tell the Prayer-Time-Site session gear.lk can retire (PT-6).
 Why: Shehan, 2026-11-26, "Yes, redirect pages": pray.gear.lk pages now redirect to pray.sakina.lk. Only `/data/` still answers on gear.lk, and that is for this board. Once the board reads the new host, pray.gear.lk can retire fully.
 Do: change the fetch base in `deploy/datarefresh.py` from `https://pray.gear.lk/data/` to `https://pray.sakina.lk/data/` (same manifest and files; confirm with a manual refresh on the box); then tell the Prayer-Time-Site session that gear.lk can retire (its PT-6 card).
 Done when: the board refreshes from pray.sakina.lk and the datarefresh log shows the new host.
@@ -223,7 +223,7 @@ Companion mobile app · other madhabs or countries · fleet dashboard · audio t
 halls (all from MILESTONES "Later").
 
 ### SB-13 — The timetable refreshes itself                    [Opus plan, then Sonnet] · effort medium · ~2 h
-**Status 7 Dec 2026:** done (c8b6b32, on main): the board refreshes its own timetable, never between azan and end of salah; tests with the clock moved pass; updating the live board is K29. Detail 5 Dec: built (Opus, one session).
+**Status 7 Dec 2026:** done (1ccfda6, on main): the board refreshes its own timetable, never between azan and end of salah; tests with the clock moved pass; updating the live board is K29. Detail 5 Dec: built (Opus, one session).
 Plan as built: `Store.auto()` in `deploy/datarefresh.py` checks when due (12 h after a check that reached the server, 1 h after one that did not, first check 5 min after the server starts; `serve.py` asks every 10 min) and takes a different revision through the same `refresh()` as the button, under one lock. Offline: nothing happens, no error on the board (the settings card still says the last check was offline). A revision the caretaker went back from (`declined`) is not retaken by itself; a newer one is, and a manual Update clears it. A timetable change bumps `dataInstance` in `/api/preview` (separate from `instance`); the display reloads on it only when `SBState.reloadSafe()` allows: held through AZAN, BETWEEN, IQAMAH, SALAH, JUMUAH, KHUTBAH, reloads on the first tick after. Reads pray.sakina.lk (SB-11). ADR 0002 Amendment 1 records it.
 Tests: `AutoRefreshTest` (10, clock moved) in `tests/test_datarefresh.py`; `reloadSafe` in `tests/engine.test.mjs`. Seen in a browser against a scratch server: update during the azan and during the salah held, reloaded when the salah ended; go back on a normal screen reloaded in about 2 s.
 Why: Shehan, 3 Dec 2026, on the "decided on default" list (questions page, K33): *"the timetables has to auto refresh. all else good"*. This overturns the SB-5 default "only when someone presses it".
@@ -235,7 +235,7 @@ Don't: change his live board until he updates it (tag, then Check, Update, Reloa
 Why: Shehan picked on 3 Dec 2026 (questions page, K32): *"Mock 3: the full set, one transition for every screen."* Source: `review/transitions/screens.html`.
 Do: build the mock's set into the board display: one transition per screen change, the muted cross-fade for the quiet screens (prayer, night, Jumu'ah, khutbah). A setting to turn them off, and the plain fade as the fallback: cheap hardware may play a rich one badly.
 Done when: the whole prayer cycle plays on the dev board as in the mock; measured on the real box before it is the default there.
-**Status 7 Dec 2026:** done (20d3819): transitions merged to main in v0.11.0, off by default; his 5 Dec answer SB14-look (recorded) parked it as done. Detail 5 Dec 2026: **built, not yet seen on the real box.** `display/js/transitions.js` (hook, one animation per change, muted cross-fade for the quiet screens, generic fallback), `ui.js` runs it after the new screen renders and holds re-renders while it plays, admin Settings has "Screen-change animation" (off / plain fade / animated). Checked headless (Playwright, 1366×768, moving clock) on default, classic, led and mono themes: whole prayer cycle, Luha, night, wake, Jumu'ah, khutbah; frame sheets in `review/transitions/wired/`. **Default stays `off`** (Shehan, 5 Dec 2026, SB14-look: "dont make them the default. ill test live later and report back. but park this as done. i will only come back if there are issues. if not its complete as of now."). **DONE 2026-12-06, parked:** merged to main in v0.11.0; transitions are off unless `transitions.mode` is set or `?transitions=lively`. Reopen only if Shehan reports issues from his live test. Not seen: the real box's speed, and the khutbah and Jumu'ah-bayan changes on a live clock.
+**Status 7 Dec 2026:** done (d38bcdc): transitions merged to main in v0.11.0, off by default; his 5 Dec answer SB14-look (recorded) parked it as done. Detail 5 Dec 2026: **built, not yet seen on the real box.** `display/js/transitions.js` (hook, one animation per change, muted cross-fade for the quiet screens, generic fallback), `ui.js` runs it after the new screen renders and holds re-renders while it plays, admin Settings has "Screen-change animation" (off / plain fade / animated). Checked headless (Playwright, 1366×768, moving clock) on default, classic, led and mono themes: whole prayer cycle, Luha, night, wake, Jumu'ah, khutbah; frame sheets in `review/transitions/wired/`. **Default stays `off`** (Shehan, 5 Dec 2026, SB14-look: "dont make them the default. ill test live later and report back. but park this as done. i will only come back if there are issues. if not its complete as of now."). **DONE 2026-12-06, parked:** merged to main in v0.11.0; transitions are off unless `transitions.mode` is set or `?transitions=lively`. Reopen only if Shehan reports issues from his live test. Not seen: the real box's speed, and the khutbah and Jumu'ah-bayan changes on a live clock.
 
 ### SB-15 — The release carries the current timetable, and refuses a stale one    [Sonnet] · effort medium · ~1 h
 Status 2026-12-06: **done, released as v0.11.1.** Shehan, SB15-1 (6 Dec ~11:22): "A. Merge, tag v0.11.1 now." Merged to main, all tests and both `sync-data.py` checks (`--check`, `--check-published`: revision 2026-11-26.3) passed on the tagged commit. Android's `DataRefresh.kt` still names pray.gear.lk, left alone until SB-9. From Prayer-Time-Site ADR 0001 Amendment 1 (rule 5), where it is PT-R2.
