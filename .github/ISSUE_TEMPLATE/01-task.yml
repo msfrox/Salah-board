@@ -1,0 +1,40 @@
+name: Task
+description: A unit of work scoped to one pull request
+type: Task
+labels: [kind/task]
+body:
+  - type: textarea
+    attributes:
+      label: "In short"
+      description: "One or two plain sentences: what this is and why it matters."
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Where it stands"
+      description: "Today's state, dated: not started, started in a commit or PR, or waits on something."
+  - type: textarea
+    attributes:
+      label: "Why"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Context to read"
+      description: "Files (with links), docs and decisions, research index rows, related issues and PRs. Say if none found."
+  - type: textarea
+    attributes:
+      label: "Do"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Done when"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Don't / ask first"
+  - type: textarea
+    attributes:
+      label: "Size"

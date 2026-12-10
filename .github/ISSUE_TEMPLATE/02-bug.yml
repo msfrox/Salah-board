@@ -1,0 +1,33 @@
+name: Bug
+description: Something is broken or wrong
+type: Bug
+labels: [kind/bug]
+body:
+  - type: textarea
+    attributes:
+      label: "In short"
+      description: "One or two plain sentences: what this is and why it matters."
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "What happened"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "What should happen"
+  - type: textarea
+    attributes:
+      label: "Steps to see it"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Where"
+  - type: textarea
+    attributes:
+      label: "Version or deploy"
+  - type: textarea
+    attributes:
+      label: "Found by / when"

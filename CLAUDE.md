@@ -72,3 +72,7 @@ tools/sync-data.py  Syncs data (+ manifest, SHA-256 check) from a sibling Prayer
   parsing, current/next prayer, after-Isha rollover to tomorrow's Fajr,
   Hijri via Intl. **Adapt it, don't rewrite it.** Attribute in the header.
 - After-Isha rollover must fetch next month's file when crossing month end.
+
+- **Work is tracked in GitHub issues** (since 10 Dec 2026), named `Salah-board#n`. No new cards, BUGS rows or BACKLOG
+  lines: `TASKS.md`, `BUGS.md`, `BACKLOG.md` are frozen; `docs/issue-map.md` maps an old card id to its issue.
+  A PR has a Conventional title and `Closes #<n>`; squash-merge. Never assign an issue to a person.

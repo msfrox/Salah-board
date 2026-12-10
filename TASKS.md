@@ -1,5 +1,9 @@
 # Tasks — Salah-board
 
+> **Frozen 10 Dec 2026.** Every card in this file is now an issue on `msfrox/Salah-board`, word for word;
+> `docs/issue-map.md` maps each old id to its number. Don't edit this file: new work, bugs and ideas are
+> GitHub issues. It is kept as it was, for history.
+
 Cards run in this order. Each is tagged with the model that builds it; effort is `medium`
 unless the card says otherwise. Decisions are in `decisions/`. Planned 2026-11-16
 (S15).
