@@ -1,0 +1,33 @@
+name: Feature
+description: An idea for something new
+type: Feature
+labels: [kind/feature]
+body:
+  - type: textarea
+    attributes:
+      label: "In short"
+      description: "One or two plain sentences: what this is and why it matters."
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Where it stands"
+      description: "Today's state, dated: not started, started in a commit or PR, or waits on something."
+  - type: textarea
+    attributes:
+      label: "The problem"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "What it should do"
+  - type: textarea
+    attributes:
+      label: "Other ways considered"
+  - type: textarea
+    attributes:
+      label: "Is it needed now?"
+  - type: textarea
+    attributes:
+      label: "Context to read"
+      description: "Files (with links), docs and decisions, research index rows, related issues and PRs. Say if none found."
