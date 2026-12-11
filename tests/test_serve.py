@@ -298,6 +298,16 @@ class ServerTest(unittest.TestCase):
         code, _, _, _ = self.req("GET", "/")
         self.assertEqual(code, 302)
 
+    def test_a_garbled_content_length_gets_an_answer(self):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        conn.putrequest("POST", "/api/login")
+        conn.putheader("Content-Length", "abc")
+        conn.endheaders()
+        r = conn.getresponse()
+        r.read()
+        conn.close()
+        self.assertIn(r.status, (400, 401, 409))
+
 
 class LockoutBucketTest(unittest.TestCase):
     def test_network_guessing_never_locks_out_the_board_screen(self):

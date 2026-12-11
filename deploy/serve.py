@@ -445,7 +445,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def _read_body(self):
         """Read and JSON-parse the request body, capped at MAX_CONFIG_BYTES."""
-        length = int(self.headers.get("Content-Length") or 0)
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:   # a non-numeric header is a bad request, not a crash
+            return None
         if length <= 0 or length > MAX_CONFIG_BYTES:
             return None
         raw = self.rfile.read(length)
