@@ -23,11 +23,13 @@ are never applied without that (card SB-10).
     "languages": ["ta", "en"]        // ordered; first = primary UI labels
   },
   "zone": "01",                       // ACJU zone "01".."13"
-  "theme": "classic",                 // folder name under display/themes/
-  "display": { "scale": 1.0 },        // UI size multiplier 0.2–5.0 (clamped);
+  "theme": "default",                 // folder name under display/themes/ (default | classic | led | mono)
+  "display": { "scale": 1.0,          // UI size multiplier 0.2–5.0 (clamped);
                                       // the theme is already resolution-independent
                                       // (vmin), so scale is a FINE preference on top
                                       // for taste / viewing distance. Debug: ?scale=
+              "font": "google-sans-flex" },  // Latin UI font: google-sans-flex | manrope | figtree | noto
+                                      // (Tamil/Sinhala/Arabic always use the bundled Noto faces)
   "clock": { "format": "12h", "showSeconds": true },  // no AM/PM shown in either mode
   "hijri": { "offsetDays": 0, "flipAtMaghrib": true },
 
