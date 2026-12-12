@@ -124,6 +124,18 @@
     return iq;
   }
 
+  // computeIqamah plus the rule jumuahPlan already applies: the iqamah must come
+  // after the azan screen ends, else the IQAMAH countdown screens overlap the
+  // azan screen and vanish. A fixed time that falls inside the azan screen
+  // (e.g. a fixed 7:15 PM Isha on a day azan is 7:13) moves to azan screen end
+  // plus the same 10 minutes the other sanity rules use.
+  function iqamahAfterAzanScreen(azanDate, rule, config) {
+    const iq = computeIqamah(azanDate, rule);
+    if (!azanDate) return iq;
+    const azanEnd = addMinutes(azanDate, config.screens.azan);
+    return iq <= azanEnd ? addMinutes(azanEnd, 10) : iq;
+  }
+
   // ── Day-plan segment building ───────────────────────────
   function buildCycle(prayerKey, azanDate, iqamahDate, config, salahDurationMin, extraMeta) {
     const azanEnd = addMinutes(azanDate, config.screens.azan);
@@ -212,7 +224,7 @@
 
     // Fajr
     const fajrAzan = at(row.fajr);
-    const fajrIqamah = computeIqamah(fajrAzan, resolveIqamahRule('fajr', config));
+    const fajrIqamah = iqamahAfterAzanScreen(fajrAzan, resolveIqamahRule('fajr', config), config);
     const fajrSegs = buildCycle('fajr', fajrAzan, fajrIqamah, config, config.screens.salahDuration.fajr);
     segs.push(...fajrSegs);
 
@@ -233,23 +245,23 @@
       segs.push(...buildJumuahCycle(dateObj, row, config));
     } else {
       const luhrAzan = at(row.luhr);
-      const luhrIqamah = computeIqamah(luhrAzan, resolveIqamahRule('luhr', config));
+      const luhrIqamah = iqamahAfterAzanScreen(luhrAzan, resolveIqamahRule('luhr', config), config);
       segs.push(...buildCycle('luhr', luhrAzan, luhrIqamah, config, config.screens.salahDuration.luhr));
     }
 
     // Asr
     const asrAzan = at(row.asr);
-    const asrIqamah = computeIqamah(asrAzan, resolveIqamahRule('asr', config));
+    const asrIqamah = iqamahAfterAzanScreen(asrAzan, resolveIqamahRule('asr', config), config);
     segs.push(...buildCycle('asr', asrAzan, asrIqamah, config, config.screens.salahDuration.asr));
 
     // Magrib
     const magribAzan = at(row.magrib);
-    const magribIqamah = computeIqamah(magribAzan, resolveIqamahRule('magrib', config));
+    const magribIqamah = iqamahAfterAzanScreen(magribAzan, resolveIqamahRule('magrib', config), config);
     segs.push(...buildCycle('magrib', magribAzan, magribIqamah, config, config.screens.salahDuration.magrib));
 
     // Isha
     const ishaAzan = at(row.isha);
-    const ishaIqamah = computeIqamah(ishaAzan, resolveIqamahRule('isha', config));
+    const ishaIqamah = iqamahAfterAzanScreen(ishaAzan, resolveIqamahRule('isha', config), config);
     segs.push(...buildCycle('isha', ishaAzan, ishaIqamah, config, config.screens.salahDuration.isha));
 
     return segs.sort((a, b) => a.start - b.start);
@@ -354,7 +366,7 @@
     parseTime, addMinutes, addDays, roundUpTo, jumuahPlan,
     formatTime, formatClock, fmtCountdown,
     loadMonth, rowForDate, loadRowForDate,
-    resolveIqamahRule, computeIqamah,
+    resolveIqamahRule, computeIqamah, iqamahAfterAzanScreen,
     buildDayPlan, buildJumuahCycle, nightSegment,
     loadTimeline, resolveSegment, azanEvents, nextAzan, prevAzan,
     hijriInfo, ramadanTimes,
