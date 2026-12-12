@@ -336,7 +336,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                                 "waitSeconds": AUTH.wait_for(self._bucket())})
 
     def _login(self):
-        obj = self._read_body() or {}
+        obj = self._body_obj()
+        if obj is None:
+            return
         status, token, retry = AUTH.login(str(obj.get("pin") or ""), self._bucket())
         if status == "ok":
             return self._session_json(200, {"ok": True}, token)
@@ -352,7 +354,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return self._session_json(200, {"ok": True}, None)
 
     def _set_pin(self):
-        obj = self._read_body() or {}
+        obj = self._body_obj()
+        if obj is None:
+            return
         status, token, retry, err = AUTH.change_pin(
             str(obj.get("pin") or ""), str(obj.get("current") or ""),
             self._token(), self._bucket())
@@ -392,6 +396,17 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return json.loads(raw.decode("utf-8"))
         except (ValueError, UnicodeDecodeError):
             return None
+
+    def _body_obj(self):
+        """The JSON body as a dict ({} when there is none). A body that is valid
+        JSON but not an object ([1], "x", 5) answers 400 and returns None."""
+        obj = self._read_body()
+        if obj is None:
+            return {}
+        if not isinstance(obj, dict):
+            self._json(400, {"ok": False, "error": "body must be a JSON object"})
+            return None
+        return obj
 
     # ── GET ──────────────────────────────────────────────────
     def do_GET(self):
@@ -601,7 +616,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self._json(500, {"ok": False, "error": str(e)})
 
     def _set_time(self):
-        obj = self._read_body() or {}
+        obj = self._body_obj()
+        if obj is None:
+            return
         iso = obj.get("iso")
         if not iso:
             return self._json(400, {"ok": False, "error": "missing iso"})
@@ -615,7 +632,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             ok, out, err = run_helper(HOTSPOT_SH, action)
             return self._json(200 if ok else 500, {"ok": ok, "output": out, "error": None if ok else (err or out)})
         if action == "config":
-            obj = self._read_body() or {}
+            obj = self._body_obj()
+            if obj is None:
+                return
             ssid = str(obj.get("ssid") or "").strip()
             password = str(obj.get("password") or "")
             if not ssid:
@@ -630,7 +649,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         """Push a forced state and/or a test time to the board (or clear it).
         Time only (no state) = the board runs LIVE as if it were that time —
         every screen changes by itself, the clock keeps ticking. Auto-expires."""
-        obj = self._read_body() or {}
+        obj = self._body_obj()
+        if obj is None:
+            return
         t = obj.get("t")
         if obj.get("clear") or not (obj.get("state") or t):
             with _PREVIEW_LOCK:
@@ -691,7 +712,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return self._json(200, {"available": True, "networks": networks})
 
     def _wifi_connect(self):
-        obj = self._read_body() or {}
+        obj = self._body_obj()
+        if obj is None:
+            return
         ssid = str(obj.get("ssid") or "").strip()
         password = str(obj.get("password") or "")
         if not ssid:

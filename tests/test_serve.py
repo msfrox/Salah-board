@@ -151,6 +151,19 @@ class ServerTest(unittest.TestCase):
             code, j, _, _ = self.req(method, path, body, cookie=tok)
             self.assertEqual(code, 200, f"{method} {path} -> {code} {j}")
 
+    def test_non_object_json_body_is_a_400_not_a_dropped_connection(self):
+        self.set_first_pin()
+        _, _, sc, _ = self.login()
+        tok = self.cookie_from(sc)
+        routes = [("POST", "/api/time"), ("POST", "/api/preview"),
+                  ("POST", "/api/hotspot/config"), ("POST", "/api/wifi/connect"),
+                  ("POST", "/api/pin")]
+        for method, path in routes:
+            for body in ([1], "x", 5):
+                code, j, _, _ = self.req(method, path, body, cookie=tok)
+                self.assertEqual(code, 400, f"{method} {path} {body!r} -> {code}")
+                self.assertIs(j["ok"], False)
+
     def test_display_reads_saved_config_without_a_session_and_no_secrets(self):
         self.set_first_pin()
         code, j, _, raw = self.req("GET", "/api/config")
