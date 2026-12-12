@@ -19,21 +19,21 @@
   <div id="toast" class="toast" hidden></div>
   <div id="error-summary" class="error-summary" hidden></div>
 
-  <nav class="tabs" id="admin-tabs" role="tablist" aria-label="Settings sections">
-    <button type="button" class="tab active" data-tab="general" role="tab">General</button>
-    <button type="button" class="tab" data-tab="prayers" role="tab">Prayers</button>
-    <button type="button" class="tab" data-tab="special" role="tab">Jumu'ah &amp; Ramadan</button>
-    <button type="button" class="tab" data-tab="display" role="tab">Display</button>
-    <button type="button" class="tab" data-tab="time" role="tab">Time</button>
-    <button type="button" class="tab" data-tab="network" role="tab">Network</button>
-    <button type="button" class="tab" data-tab="preview" role="tab">Preview</button>
-    <button type="button" class="tab" data-tab="advanced" role="tab">Advanced</button>
-  </nav>
+  <div class="tabs" id="admin-tabs" role="tablist" aria-label="Settings sections">
+    <button type="button" class="tab active" data-tab="general" role="tab" id="tab-general" aria-controls="panel-general">General</button>
+    <button type="button" class="tabNone" data-tab="prayers" role="tab" id="tab-prayers" aria-controls="panel-prayers">Prayers</button>
+    <button type="button" class="tabNone" data-tab="special" role="tab" id="tab-special" aria-controls="panel-special">Jumu'ah &amp; Ramadan</button>
+    <button type="button" class="tabNone" data-tab="display" role="tab" id="tab-display" aria-controls="panel-display">Display</button>
+    <button type="button" class="tabNone" data-tab="time" role="tab" id="tab-time" aria-controls="panel-time">Time</button>
+    <button type="button" class="tabNone" data-tab="network" role="tab" id="tab-network" aria-controls="panel-network">Network</button>
+    <button type="button" class="tabNone" data-tab="preview" role="tab" id="tab-preview" aria-controls="panel-preview">Preview</button>
+    <button type="button" class="tabNone" data-tab="advanced" role="tab" id="tab-advanced" aria-controls="panel-advanced">Advanced</button>
+  </div>
 
   <main id="admin-form">
 
     <!-- ══ GENERAL ══════════════════════════════════════════ -->
-    <div class="tab-panel active" data-panel="general">
+    <div class="tab-panel active" data-panel="general" id="panel-general" role="tabpanel" aria-labelledby="tab-general">
       <section class="card">
         <h2>Masjid</h2>
         <label class="field">
@@ -88,7 +88,7 @@
     </div>
 
     <!-- ══ PRAYERS ══════════════════════════════════════════ -->
-    <div class="tab-panel" data-panel="prayers" hidden>
+    <div class="tab-panel" data-panel="prayers" id="panel-prayers" role="tabpanel" aria-labelledby="tab-prayers" hidden>
       <section class="card">
         <h2>Iqamah times</h2>
         <p class="hint">For each prayer: either an offset after azan (optionally rounded up), or a fixed daily clock time.</p>
@@ -169,7 +169,7 @@
     </div>
 
     <!-- ══ JUMU'AH & RAMADAN ════════════════════════════════ -->
-    <div class="tab-panel" data-panel="special" hidden>
+    <div class="tab-panel" data-panel="special" id="panel-special" role="tabpanel" aria-labelledby="tab-special" hidden>
       <section class="card">
         <h2>Jumu'ah (Friday)</h2>
         <label class="field checkbox-field">
@@ -251,7 +251,7 @@
     </div>
 
     <!-- ══ DISPLAY ══════════════════════════════════════════ -->
-    <div class="tab-panel" data-panel="display" hidden>
+    <div class="tab-panel" data-panel="display" id="panel-display" role="tabpanel" aria-labelledby="tab-display" hidden>
       <section class="card">
         <h2>Night dim</h2>
         <label class="field checkbox-field">
@@ -295,7 +295,7 @@
     </div>
 
     <!-- ══ TIME ═════════════════════════════════════════════ -->
-    <div class="tab-panel" data-panel="time" hidden>
+    <div class="tab-panel" data-panel="time" id="panel-time" role="tabpanel" aria-labelledby="tab-time" hidden>
       <section class="card">
         <h2>Time &amp; date</h2>
         <p class="hint">This is the board's real clock. Every control here sets the device's actual system time, so the board and these settings never disagree. Accurate to the second. (Works on the board device.)</p>
@@ -328,7 +328,7 @@
     </div>
 
     <!-- ══ NETWORK ══════════════════════════════════════════ -->
-    <div class="tab-panel" data-panel="network" hidden>
+    <div class="tab-panel" data-panel="network" id="panel-network" role="tabpanel" aria-labelledby="tab-network" hidden>
       <section class="card">
         <h2>Connect a phone</h2>
         <p class="hint">Open these settings on your phone — handy for typing longer text. The phone must be on the same WiFi as the board (or joined to the board's hotspot below).</p>
@@ -447,7 +447,7 @@
     </div>
 
     <!-- ══ PREVIEW ══════════════════════════════════════════ -->
-    <div class="tab-panel" data-panel="preview" hidden>
+    <div class="tab-panel" data-panel="preview" id="panel-preview" role="tabpanel" aria-labelledby="tab-preview" hidden>
       <section class="card">
         <h2>Preview &amp; test</h2>
         <p class="hint">Show any screen on the board without waiting for that time of day — great for checking the theme and content. Save your settings first so the preview reflects them. The board goes back to live by itself after the time chosen below.</p>
@@ -480,7 +480,7 @@
     </div>
 
     <!-- ══ ADVANCED ═════════════════════════════════════════ -->
-    <div class="tab-panel" data-panel="advanced" hidden>
+    <div class="tab-panel" data-panel="advanced" id="panel-advanced" role="tabpanel" aria-labelledby="tab-advanced" hidden>
       <section class="card">
         <h2>Fine-tune every screen</h2>
         <p class="hint">Every TV shows the board a little differently. Adjust the size of any element on any screen (100% = the theme's normal size), or hide parts of the normal screen you don't need. Open a screen's section below and the preview switches to it. Press <strong>Save</strong> to send it to the board — check the real screen, since that is what the congregation sees.</p>

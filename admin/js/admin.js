@@ -105,7 +105,7 @@
   function iqamahRowHtml(prayer) {
     return `
       <div class="subcard" data-prayer="${prayer.key}">
-        <h4>${prayer.label}</h4>
+        <h4 role="heading" aria-level="3">${prayer.label}</h4>
         <label class="field">
           <span>Mode</span>
           <select data-path="iqamah.${prayer.key}.mode" class="iqamah-mode">
@@ -175,7 +175,7 @@
   function patternRowsHtml(group) {
     if (!SBConfig.PATTERN_DEFAULTS.pages[group.id]) return '';
     const id = group.id, base = `layout.pattern.pages.${id}`;
-    return `<h4>Background pattern &amp; glow</h4>` +
+    return `<h4 role="heading" aria-level="3">Background pattern &amp; glow</h4>` +
       rangeRowHtml(`pattern-vis-${id}`, 'Pattern visibility', `${base}.visibility`, 0, 100, 5, '%') +
       rangeRowHtml(`pattern-size-${id}`, 'Pattern size', `${base}.size`, 50, 200, 10, '%') +
       rangeRowHtml(`pattern-glow-${id}`, 'Glow', `${base}.glow`, 0, 100, 5, '%') + `
@@ -202,7 +202,7 @@
   // preview to that screen (advanced.js listens for the toggle).
   function layoutGroupHtml(group) {
     const showRows = group.id === 'normal'
-      ? `<h4>Show on the normal screen</h4><div id="layout-show-rows" class="checkbox-col"></div>` : '';
+      ? `<h4 role="heading" aria-level="3">Show on the normal screen</h4><div id="layout-show-rows" class="checkbox-col"></div>` : '';
     return `
       <details class="layout-group" data-group="${group.id}" data-state="${group.state}"${group.id === 'normal' ? ' open' : ''}>
         <summary>${group.title}</summary>
