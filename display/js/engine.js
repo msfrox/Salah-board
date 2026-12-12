@@ -30,7 +30,9 @@
 
   function addMinutes(date, mins) {
     const d = new Date(date);
-    d.setMinutes(d.getMinutes() + mins);
+    // A stored value that is not a number ("abc") counts as 0 rather than turning the date into Invalid Date.
+    const n = Number(mins);
+    d.setMinutes(d.getMinutes() + (Number.isFinite(n) ? n : 0));
     return d;
   }
 
