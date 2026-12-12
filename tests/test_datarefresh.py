@@ -34,9 +34,11 @@ import serve              # noqa: E402
 PIN = "482913"
 
 
-def make_day(n, tag):
-    return {"date": "%d-Jan" % n, "fajr": "5:%02d AM" % (n % 60), "sunrise": "6:22 AM",
-            "luhr": "12:15 PM", "asr": "3:37 PM", "magrib": "6:07 PM", "isha": tag}
+def make_day(n, tag, month=1):
+    # `tag` marks the revision; it rides in asrHanafi (not checked) so isha stays a real time.
+    return {"date": "%d-%s" % (n, dr.MONTH_ABBR[month - 1]), "fajr": "5:%02d AM" % (n % 60),
+            "sunrise": "6:22 AM", "luhr": "12:15 PM", "asr": "3:37 PM", "asrHanafi": tag,
+            "magrib": "6:07 PM", "isha": "7:21 PM"}
 
 
 def make_set(rev):
@@ -45,7 +47,7 @@ def make_set(rev):
              "SCHEMA.md": b"# schema (not a timetable file)\n"}
     for z in range(1, 14):
         for m in range(1, 13):
-            days = [make_day(d + 1, "rev " + rev) for d in range(dr.DAYS_IN_MONTH[m][0])]
+            days = [make_day(d + 1, "rev " + rev, m) for d in range(dr.DAYS_IN_MONTH[m][0])]
             files["zone%02d-%02d.json" % (z, m)] = json.dumps(
                 {"zone": "%02d" % z, "monthNum": m, "days": days}).encode()
     return files
@@ -149,7 +151,7 @@ class BundledFixture(unittest.TestCase):
     def served_luhr_tag(self, store=None):
         d = (store or self.store).active_dir or self.bundled
         with open(os.path.join(d, "zone01-01.json")) as f:
-            return json.load(f)["days"][0]["isha"]
+            return json.load(f)["days"][0]["asrHanafi"]
 
 
 class RefreshTest(BundledFixture):
@@ -227,6 +229,47 @@ class RefreshTest(BundledFixture):
         self.assertIn("failed a check", str(cm.exception))
         self.assertIsNone(self.store.active_dir)
         self.assertFalse(os.path.isdir(os.path.join(self.datadir, "active")))
+
+    def _day(self, **over):
+        row = make_day(1, "t", 3)
+        row.update(over)
+        return row
+
+    def _check(self, name, doc):
+        return dr.check_zone_file(name, json.dumps(doc).encode())
+
+    def _march(self, mutate):
+        doc = json.loads(make_set("x")["zone01-03.json"])
+        mutate(doc)
+        return self._check("zone01-03.json", doc)
+
+    def test_check_zone_file_accepts_a_valid_file(self):
+        self.assertIsNone(self._march(lambda d: None))
+
+    def test_check_zone_file_rejects_unparseable_times(self):
+        for bad in ("garbage", "13:99 XM", "5:60 AM", "13:00 PM", "5:07"):
+            self.assertIn("not a time", self._march(lambda d: d["days"][4].update(fajr=bad)) or "", bad)
+
+    def test_check_zone_file_rejects_dates_out_of_month_order(self):
+        self.assertIn("wrong date", self._march(lambda d: [r.update(date="1-Jan") for r in d["days"]]))
+        self.assertIn("wrong date", self._march(lambda d: d["days"][9].update(date="3-Mar")))
+
+    def test_check_zone_file_rejects_times_out_of_order(self):
+        def swap(d):
+            r = d["days"][2]
+            r["fajr"], r["luhr"] = r["luhr"], r["fajr"]
+        self.assertIn("out of order", self._march(swap))
+        self.assertIn("out of order", self._march(lambda d: d["days"][0].update(isha="3:00 PM")))
+
+    def test_check_zone_file_rejects_the_wrong_zone_field(self):
+        self.assertIn("wrong zone", self._march(lambda d: d.update(zone="02")))
+
+    def test_every_bundled_timetable_file_passes_the_check(self):
+        data = os.path.join(REPO, "display", "data")
+        for name in sorted(os.listdir(data)):
+            if name.startswith("zone") and name != "zones.json":
+                with open(os.path.join(data, name), "rb") as f:
+                    self.assertIsNone(dr.check_zone_file(name, f.read()), name)
 
     def test_wrong_day_count_is_refused(self):
         doc = json.loads(make_set("x")["zone02-04.json"])
@@ -555,7 +598,7 @@ class RoutesTest(BundledFixture):
         self.assertEqual((code, j["ok"], j["changed"]), (200, True, True))
         # the display's own fetch now gets the refreshed file, with no session
         code, doc, _, _ = self.req("GET", "/display/data/zone01-01.json", cookie=False)
-        self.assertEqual((code, doc["days"][0]["isha"]), (200, "rev 2026-12-01.1"))
+        self.assertEqual((code, doc["days"][0]["asrHanafi"]), (200, "rev 2026-12-01.1"))
         self.assertEqual(self.req("GET", "/display/data/zones.json", cookie=False)[0], 200)
         self.assertEqual(self.req("GET", "/display/data/manifest.json", cookie=False)[1]["revision"], "2026-12-01.1")
         pv = self.req("GET", "/api/preview")[1]
