@@ -110,6 +110,13 @@ html, body {
   margin: -.4rem 0 .75rem;
 }
 
+.form-warning {
+  margin: .75rem 0 0; padding: .6rem .8rem; border-radius: 8px; font-size: .88rem;
+  background: #fff6e0; color: #6b4a00; border: 1px solid #e0b64a;
+}
+.form-warning p { margin: 0 0 .4rem; }
+.form-warning p:last-child { margin-bottom: 0; }
+
 .hidden { display: none !important; }
 
 .readonly-status {

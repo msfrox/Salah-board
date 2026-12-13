@@ -413,6 +413,32 @@
     // (The Time tab manages #time-status itself — see time.js.)
 
     updateModeVisibility(document);
+    refreshIqamahWarnings();
+  }
+
+  // Warn (never block) when a fixed iqamah time falls inside the azan screen on
+  // some days of the year: the board then moves it, so the caretaker's time is
+  // not what the hall sees. Reads the timetable for the form's zone.
+  let _iqWarnSeq = 0;
+  async function refreshIqamahWarnings() {
+    const box = $('#iqamah-warnings');
+    if (!box) return;
+    const seq = ++_iqWarnSeq;
+    let list = [];
+    try {
+      const config = collectForm(await loadConfig());
+      PT.configure({ dataBase: '../display/data' });   // the engine's default './data' is relative to the display page
+      const months = await SBEngine.loadYearMonths(config.zone);
+      list = SBEngine.fixedIqamahWarnings(config, months);
+    } catch (e) { /* no timetable or no form yet: no warning */ }
+    if (seq !== _iqWarnSeq) return;   // a newer edit is already being checked
+    const name = k => (PRAYERS.find(p => p.key === k) || {}).label || k;
+    box.innerHTML = list.map(w =>
+      `<p><strong>${escapeAttr(name(w.prayer))}</strong>: the fixed iqamah ${escapeAttr(w.fixed)} falls inside the azan screen on ` +
+      `${w.days} of ${w.total} days (the latest azan is ${escapeAttr(w.latestAzan)}). On those days the board moves the iqamah ` +
+      `to the end of the azan screen plus 10 minutes. A fixed time of ${escapeAttr(w.safeFrom)} or later never overlaps, ` +
+      `or use "Offset after azan".</p>`).join('');
+    box.hidden = list.length === 0;
   }
 
   function refreshPrimaryLangOptions(currentLangs) {
@@ -695,6 +721,7 @@
   function wireEvents() {
     document.addEventListener('change', e => {
       if (e.target.classList.contains('iqamah-mode')) updateModeVisibility(document);
+      if (e.target.matches('[data-path^="iqamah."], [data-path^="ramadan."], [data-path="screens.azan"], [data-path="zone"], #zone-select')) refreshIqamahWarnings();
       if (e.target.id === 'bayan-enabled') {
         $('#bayan-details').classList.toggle('hidden', !e.target.checked);
       }
