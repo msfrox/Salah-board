@@ -631,7 +631,8 @@
     const pair = (key, d) => `<span class="jm-pair"><span class="jm-key">${escapeHtml(label(content, key))}</span> ${escapeHtml(t(d))}</span>`;
     const sep = '<span class="date-sep jm-sep">·</span>';
     const inMinutes = (key, target) => {
-      const n = target ? Math.max(1, Math.ceil((target - result.now) / 60000)) : '–';
+      const mins = target ? Math.ceil((target - result.now) / 60000) : NaN;
+      const n = Number.isFinite(mins) ? Math.max(1, mins) : '–';
       return label(content, 'inMinutes').replace('{name}', label(content, key)).replace('{n}', n);
     };
     const schedule = (pairs, key, target) => `

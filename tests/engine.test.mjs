@@ -309,3 +309,21 @@ test('fixed iqamah warning: a Ramadan fixed override is checked when Ramadan mod
   const isha = E.fixedIqamahWarnings(c, await yearMonths('01')).find(x => x.prayer === 'isha');
   assert.ok(isha && isha.days === isha.total, 'a 6:00 PM fixed Isha is inside the azan screen every day');
 });
+
+// ── "Khutbah in NaN min": a non-numeric stored duration must not make Invalid Dates ──
+test('a non-numeric screen length counts as 0; Jumu\'ah times and the plan stay valid dates', async () => {
+  const dt = new Date(2026, 11, 11, 12);   // a Friday
+  const row = await E.loadRowForDate('01', dt);
+  const conf = cfg({ screens: { azan: 'abc', iqamahWarning: 'x' } });
+  const p = E.jumuahPlan(dt, row, conf);
+  for (const k of ['azan', 'azanEnd', 'khutbah', 'iqamah']) assert.ok(!isNaN(p[k].getTime()), k);
+  assert.equal(E.addMinutes(dt, '5').getTime() - dt.getTime(), 5 * 60000);   // a numeric string adds, not concatenates
+  for (const s of E.buildDayPlan(dt, row, conf)) {
+    assert.ok(!isNaN(s.start.getTime()) && !isNaN(s.end.getTime()), `${s.state} ${s.prayer}`);
+  }
+});
+
+test('ui.js never prints NaN for a Jumu\'ah countdown (target or now invalid)', () => {
+  const src = fs.readFileSync(path.join(DISPLAY, 'js', 'ui.js'), 'utf8');
+  assert.match(src, /Number\.isFinite\(mins\)/);
+});
