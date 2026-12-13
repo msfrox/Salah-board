@@ -281,3 +281,31 @@ test('fixed iqamah inside the azan screen moves to azan-screen end + 10 min (zon
   const late = E.buildDayPlan(dt, row, cfg({ iqamah: { isha: { mode: 'fixed', time: '7:45 PM' } } }));
   assert.equal(hm(late.find(s => s.prayer === 'isha' && s.state === 'IQAMAH').start), '19:45');
 });
+
+// ── admin warning: fixed iqamah inside the azan screen ───
+const yearMonths = async (zone) => E.loadYearMonths(zone);
+
+test('fixed iqamah warning: default Isha 7:15 PM overlaps the azan screen on most days (zone 01)', async () => {
+  const w = E.fixedIqamahWarnings(cfg(), await yearMonths('01'));
+  const isha = w.find(x => x.prayer === 'isha');
+  assert.ok(isha, 'default fixed Isha 7:15 PM is flagged');
+  assert.equal(isha.fixed, '7:15 PM');
+  assert.ok(isha.days > 200 && isha.days <= isha.total, `${isha.days} of ${isha.total}`);
+  // the suggested time really is clear of the azan screen on every day
+  const safe = cfg({ iqamah: { isha: { mode: 'fixed', time: isha.safeFrom } } });
+  assert.equal(E.fixedIqamahWarnings(safe, await yearMonths('01')).find(x => x.prayer === 'isha'), undefined);
+});
+
+test('fixed iqamah warning: offset rules and a late fixed time give no warning', async () => {
+  const c = cfg({ iqamah: { isha: { mode: 'offset', minutes: 10, round: 5 } } });
+  assert.deepEqual(E.fixedIqamahWarnings(c, await yearMonths('01')).filter(x => x.prayer === 'isha'), []);
+  const late = cfg({ iqamah: { isha: { mode: 'fixed', time: '9:30 PM' } } });
+  assert.deepEqual(E.fixedIqamahWarnings(late, await yearMonths('01')).filter(x => x.prayer === 'isha'), []);
+});
+
+test('fixed iqamah warning: a Ramadan fixed override is checked when Ramadan mode is on', async () => {
+  const c = cfg({ ramadan: { enabled: true, iqamahOverrides: { isha: { mode: 'fixed', time: '6:00 PM' } } },
+                  iqamah: { isha: { mode: 'offset', minutes: 15, round: 0 } } });
+  const isha = E.fixedIqamahWarnings(c, await yearMonths('01')).find(x => x.prayer === 'isha');
+  assert.ok(isha && isha.days === isha.total, 'a 6:00 PM fixed Isha is inside the azan screen every day');
+});

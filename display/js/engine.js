@@ -136,6 +136,58 @@
     return iq <= azanEnd ? addMinutes(azanEnd, 10) : iq;
   }
 
+  // Admin warning: a FIXED iqamah time that is not after the end of the azan
+  // screen on some days of the year (the board then moves it, see above).
+  // `months` is { 1: monthData, ... 12: monthData } as loadMonth returns.
+  // Returns one entry per affected prayer; empty when nothing overlaps.
+  function minutesOfStr(str) {
+    const m = /^\s*(\d{1,2}):(\d{2})\s*(AM|PM)\s*$/i.exec(String(str || ''));
+    if (!m) return null;
+    let h = +m[1] % 12;
+    if (m[3].toUpperCase() === 'PM') h += 12;
+    return h * 60 + +m[2];
+  }
+  function fmtMinutes(min) {
+    const h24 = Math.floor(min / 60) % 24, m = min % 60;
+    return `${h24 % 12 === 0 ? 12 : h24 % 12}:${pad2(m)} ${h24 < 12 ? 'AM' : 'PM'}`;
+  }
+  function fixedIqamahWarnings(config, months) {
+    const out = [];
+    const azanMin = Number(config.screens && config.screens.azan) || 0;
+    ['fajr', 'luhr', 'asr', 'magrib', 'isha'].forEach(prayer => {
+      const rule = resolveIqamahRule(prayer, config);
+      if (!rule || rule.mode !== 'fixed') return;
+      const fixed = minutesOfStr(rule.time);
+      if (fixed == null) return;
+      let days = 0, total = 0, latest = -1;
+      Object.keys(months || {}).forEach(k => {
+        const data = months[k];
+        ((data && data.days) || []).forEach(row => {
+          const a = minutesOfStr(row[prayer]);
+          if (a == null) return;
+          total++;
+          if (a > latest) latest = a;
+          if (fixed <= a + azanMin) days++;
+        });
+      });
+      if (days === 0) return;
+      out.push({
+        prayer, days, total,
+        fixed: fmtMinutes(fixed),
+        latestAzan: fmtMinutes(latest),
+        safeFrom: fmtMinutes(latest + azanMin + 1),   // never inside the azan screen, any day
+      });
+    });
+    return out;
+  }
+  async function loadYearMonths(zone) {
+    const months = {};
+    for (let m = 1; m <= 12; m++) {
+      try { months[m] = await loadMonth(zone, m); } catch (e) { /* missing month: skip */ }
+    }
+    return months;
+  }
+
   // ── Day-plan segment building ───────────────────────────
   function buildCycle(prayerKey, azanDate, iqamahDate, config, salahDurationMin, extraMeta) {
     const azanEnd = addMinutes(azanDate, config.screens.azan);
@@ -366,7 +418,7 @@
     parseTime, addMinutes, addDays, roundUpTo, jumuahPlan,
     formatTime, formatClock, fmtCountdown,
     loadMonth, rowForDate, loadRowForDate,
-    resolveIqamahRule, computeIqamah, iqamahAfterAzanScreen,
+    resolveIqamahRule, computeIqamah, iqamahAfterAzanScreen, fixedIqamahWarnings, loadYearMonths,
     buildDayPlan, buildJumuahCycle, nightSegment,
     loadTimeline, resolveSegment, azanEvents, nextAzan, prevAzan,
     hijriInfo, ramadanTimes,
