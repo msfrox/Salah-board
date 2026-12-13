@@ -35,3 +35,10 @@ test('admin h4 sub-headings sit one level under the h2 cards (no skipped level)'
 test('the display board is a <main> landmark', () => {
   assert.match(read('display/index.html'), /<main id="screen-root"/);
 });
+
+test('every admin tab button carries class "tab", so tabs.js can switch to it', () => {
+  const html = read('admin/index.html');
+  const buttons = html.match(/<button[^>]*role="tab"[^>]*>/g) || [];
+  assert.ok(buttons.length >= 8, `found ${buttons.length} tab buttons`);
+  for (const b of buttons) assert.match(b, /class="tab( active)?"/, b);
+});
