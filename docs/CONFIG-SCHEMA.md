@@ -213,6 +213,25 @@ are never applied without that (card SB-10).
 }
 ```
 
+## Number limits
+
+Every number a caretaker types has a range; a blank (`null`), a non-number or an
+out-of-range value is refused by the admin form and by `PUT /api/config` (`400`,
+`errors` lists the problems). Absent keys are skipped. The same table lives in
+`SBConfig.numberErrors` (`display/js/config.js`) and `number_errors` (`deploy/serve.py`).
+
+| Field | Allowed |
+|---|---|
+| `iqamah.<prayer>.minutes`, `ramadan.iqamahOverrides.<prayer>.minutes` (offset mode only) | 0–120 |
+| `screens.azan`, `iqamahWarning`, `after` | 0–120 |
+| `screens.salahDuration.<prayer>`, `jumuah.salahDuration` | 1–120 |
+| `jumuah.khutbahMinutes`, `jumuah.iqamahAfterAzan` (afterAzan mode) | 1–120 |
+| `jumuah.sunnahMinutes` | 0–120 |
+| `luha.waitAfterSunrise` (when Luha is on) | 0–120 |
+| `night.afterIshaMinutes`, `night.beforeFajrMinutes` | 0–360 |
+| `night.brightness` | 0–100 |
+| `rotation.seconds` | 3–3600 |
+
 ## Rules for implementers
 
 - **Defaults:** every field above IS the default (except masjid.name → "").

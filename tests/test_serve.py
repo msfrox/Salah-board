@@ -164,6 +164,35 @@ class ServerTest(unittest.TestCase):
                 self.assertEqual(code, 400, f"{method} {path} {body!r} -> {code}")
                 self.assertIs(j["ok"], False)
 
+    def test_config_numbers_are_checked_on_the_server_too(self):
+        self.set_first_pin()
+        _, _, sc, _ = self.login()
+        tok = self.cookie_from(sc)
+        bad = [
+            {"screens": {"azan": None}},
+            {"screens": {"after": 100000}},
+            {"screens": {"salahDuration": {"asr": 600}}},
+            {"iqamah": {"fajr": {"mode": "offset", "minutes": None}}},
+            {"iqamah": {"fajr": {"mode": "offset", "minutes": "ten"}}},
+            {"iqamah": {"fajr": {"mode": "offset", "minutes": True}}},
+            {"rotation": {"seconds": 2100000}},
+            {"night": {"brightness": 101}},
+            {"jumuah": {"enabled": True, "khutbahMinutes": 0}},
+        ]
+        for body in bad:
+            code, j, _, _ = self.req("PUT", "/api/config", body, cookie=tok)
+            self.assertEqual(code, 400, f"{body} -> {code} {j}")
+            self.assertIs(j["ok"], False)
+            self.assertTrue(j["error"])
+        # nothing bad was written
+        self.assertEqual(serve.read_config(), {"zone": "01", "masjidName": "Test Masjid"})
+        good = {"iqamah": {"fajr": {"mode": "offset", "minutes": 120},
+                           "isha": {"mode": "fixed", "time": "7:15 PM", "minutes": None}},
+                "screens": {"azan": 0, "salahDuration": {"asr": 120}}, "rotation": {"seconds": 3600},
+                "jumuah": {"enabled": False, "khutbahMinutes": None}}
+        code, j, _, _ = self.req("PUT", "/api/config", good, cookie=tok)
+        self.assertEqual(code, 200, j)
+
     def test_display_reads_saved_config_without_a_session_and_no_secrets(self):
         self.set_first_pin()
         code, j, _, raw = self.req("GET", "/api/config")

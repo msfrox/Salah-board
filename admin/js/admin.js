@@ -116,7 +116,7 @@
         <div class="mode-offset">
           <label class="field">
             <span>Minutes after azan</span>
-            <input type="number" min="0" step="1" data-path="iqamah.${prayer.key}.minutes" data-number>
+            <input type="number" min="0" max="120" step="1" data-path="iqamah.${prayer.key}.minutes" data-number>
           </label>
           <label class="field">
             <span>Round up to nearest</span>
@@ -138,7 +138,7 @@
     return `
       <label class="field">
         <span>${prayer.label}</span>
-        <input type="number" min="1" step="1" data-path="screens.salahDuration.${prayer.key}" data-number>
+        <input type="number" min="1" max="120" step="1" data-path="screens.salahDuration.${prayer.key}" data-number>
       </label>`;
   }
 
@@ -249,7 +249,7 @@
           <div class="mode-offset">
             <label class="field">
               <span>Minutes after azan</span>
-              <input type="number" min="0" step="1" data-path="ramadan.iqamahOverrides.${prayer.key}.minutes" data-number>
+              <input type="number" min="0" max="120" step="1" data-path="ramadan.iqamahOverrides.${prayer.key}.minutes" data-number>
             </label>
             <label class="field">
               <span>Round up to nearest</span>
@@ -440,7 +440,7 @@
       } else if (el.dataset.time === 'ampm') {
         val = inputValueToAmpm(el.value);
       } else if (el.hasAttribute('data-number')) {
-        val = el.value === '' ? 0 : Number(el.value);
+        val = el.value.trim() === '' ? null : Number(el.value); // blank stays blank: validate() asks for a number
       } else {
         val = el.value;
       }
@@ -526,41 +526,23 @@
       const rule = config.iqamah && config.iqamah[p.key];
       if (!rule) { errors.push(`Missing iqamah rule for ${p.label}.`); return; }
       if (rule.mode === 'fixed' && !rule.time) errors.push(`${p.label} iqamah: fixed time is required.`);
-      if (rule.mode === 'offset' && !(Number(rule.minutes) >= 0)) errors.push(`${p.label} iqamah: minutes must be 0 or more.`);
-    });
-    ['azan', 'iqamahWarning', 'after'].forEach(k => {
-      if (!(Number(config.screens[k]) >= 0)) errors.push(`Screen duration "${k}" must be 0 or more.`);
-    });
-    PRAYERS.forEach(p => {
-      if (!(Number(config.screens.salahDuration[p.key]) > 0)) errors.push(`Salah duration for ${p.label} must be more than 0.`);
     });
     if (config.jumuah.enabled) {
-      if (config.jumuah.iqamahMode === 'afterAzan') {
-        if (!(Number(config.jumuah.iqamahAfterAzan) > 0)) errors.push("Jumu'ah iqamah: minutes after the azan must be more than 0.");
-      } else if (!config.jumuah.iqamah) errors.push("Jumu'ah iqamah time is required when Jumu'ah mode is enabled.");
-      if (!(Number(config.jumuah.khutbahMinutes) > 0)) errors.push("Khutbah length must be more than 0 minutes.");
+      if (config.jumuah.iqamahMode !== 'afterAzan' && !config.jumuah.iqamah) errors.push("Jumu'ah iqamah time is required when Jumu'ah mode is enabled.");
       if ($('#bayan-enabled').checked && !config.jumuah.bayan) errors.push("Bayan start time is required when the bayan is switched on.");
-      if (!(Number(config.jumuah.sunnahMinutes) >= 0)) errors.push("Sunnah time must be 0 minutes or more.");
-      if (!(Number(config.jumuah.salahDuration) > 0)) errors.push("Jumu'ah salah duration must be more than 0.");
     }
     if (config.jumuah.bayanDate) {
       const d = new Date(config.jumuah.bayanDate + 'T12:00:00');
       if (isNaN(d.getTime())) errors.push("Bayan date is not a valid date.");
       else if (d.getDay() !== 5) errors.push("Bayan date must be a Friday (or leave it empty).");
     }
-    if ((config.luha.enabled || config.luha.showOnMain) && !(Number(config.luha.waitAfterSunrise) >= 0)) {
-      errors.push('Luha wait-after-sunrise must be 0 or more.');
-    }
     if (config.ramadan && config.ramadan.iqamahOverrides) {
       Object.keys(config.ramadan.iqamahOverrides).forEach(key => {
         const rule = config.ramadan.iqamahOverrides[key];
         if (rule.mode === 'fixed' && !rule.time) errors.push(`Ramadan override (${key}): fixed time is required.`);
-        if (rule.mode === 'offset' && !(Number(rule.minutes) >= 0)) errors.push(`Ramadan override (${key}): minutes must be 0 or more.`);
       });
     }
-    const brightness = Number(config.night.brightness);
-    if (!(brightness >= 0 && brightness <= 100)) errors.push('Night brightness must be between 0 and 100.');
-    if (!(Number(config.rotation.seconds) >= 3)) errors.push('Rotation seconds should be at least 3.');
+    errors.push(...SBConfig.numberErrors(config));
 
     LAYOUT_GROUPS.forEach(group => group.items.forEach(item => {
       const v = Number(getPath(config, layoutPath(group, item.key)));
