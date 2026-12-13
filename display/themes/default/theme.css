@@ -403,8 +403,8 @@ html, body {
 /* ── SALAH ────────────────────────────────────────────────── */
 #screen-root.state-salah { background: #000; } /* fills the padding gap too — true near-black, minimal light spill */
 .screen--salah { justify-content: center; align-items: center; text-align: center; gap: 1.2rem; background: #000; }
-.salah-clock { font-size: 2.8rem; font-weight: 600; color: #333; font-variant-numeric: tabular-nums; }
-.salah-line { font-size: 2rem; font-weight: 500; letter-spacing: .06em; color: #2b2b2b; }
+.salah-clock { font-size: 2.8rem; font-weight: 600; color: #5a5a5a; font-variant-numeric: tabular-nums; }
+.salah-line { font-size: 2rem; font-weight: 500; letter-spacing: .06em; color: #5f5f5f; }
 
 /* ── AFTER — adhkar rotation ──────────────────────────────── */
 .screen--after { justify-content: center; align-items: center; text-align: center; }
