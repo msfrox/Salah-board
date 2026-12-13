@@ -278,6 +278,52 @@
     };
   }
 
+  // ── Sane limits for every number a caretaker types ───────────────────
+  // Used by the admin form (validate) and mirrored in deploy/serve.py
+  // (NUMBER_LIMITS) so a bad value is refused on both sides. Units are
+  // minutes unless the label says otherwise. A key that is absent is skipped;
+  // a blank (null), a non-number or a value outside min..max is an error.
+  const PRAYER_NAMES = { fajr: 'Fajr', luhr: 'Zuhr', asr: 'Asr', magrib: 'Maghrib', isha: 'Isha' };
+  const MAX_MINUTES = 120;
+  function numberErrors(config) {
+    const errors = [];
+    const get = (o, path) => path.split('.').reduce((a, k) => (a == null ? undefined : a[k]), o);
+    const check = (label, path, min, max, unit) => {
+      const v = get(config, path);
+      if (v === undefined) return;
+      const u = unit ? ' ' + unit : '';
+      if (typeof v !== 'number' || !Number.isFinite(v)) { errors.push(`${label}: enter a number.`); return; }
+      if (v < min || v > max) errors.push(`${label}: must be between ${min} and ${max}${u}.`);
+    };
+    const offsetRule = (label, base) => {
+      const rule = get(config, base);
+      if (rule && rule.mode === 'offset') check(`${label} iqamah minutes`, base + '.minutes', 0, MAX_MINUTES, 'minutes');
+    };
+    Object.keys(PRAYER_NAMES).forEach(k => {
+      const name = PRAYER_NAMES[k];
+      offsetRule(name, 'iqamah.' + k);
+      offsetRule('Ramadan override (' + k + ')', 'ramadan.iqamahOverrides.' + k);
+      check(`Salah duration for ${name}`, 'screens.salahDuration.' + k, 1, MAX_MINUTES, 'minutes');
+    });
+    check('Azan screen', 'screens.azan', 0, MAX_MINUTES, 'minutes');
+    check('Iqamah warning screen', 'screens.iqamahWarning', 0, MAX_MINUTES, 'minutes');
+    check('After-salah screen', 'screens.after', 0, MAX_MINUTES, 'minutes');
+    if (get(config, 'jumuah.enabled')) {
+      if (get(config, 'jumuah.iqamahMode') === 'afterAzan') check("Jumu'ah iqamah (minutes after the azan)", 'jumuah.iqamahAfterAzan', 1, MAX_MINUTES, 'minutes');
+      check('Khutbah length', 'jumuah.khutbahMinutes', 1, MAX_MINUTES, 'minutes');
+      check('Sunnah time', 'jumuah.sunnahMinutes', 0, MAX_MINUTES, 'minutes');
+      check("Jumu'ah salah duration", 'jumuah.salahDuration', 1, MAX_MINUTES, 'minutes');
+    }
+    if (get(config, 'luha.enabled') || get(config, 'luha.showOnMain')) {
+      check('Luha wait after sunrise', 'luha.waitAfterSunrise', 0, MAX_MINUTES, 'minutes');
+    }
+    check('Night dimming after Isha', 'night.afterIshaMinutes', 0, 360, 'minutes');
+    check('Night dimming before Fajr', 'night.beforeFajrMinutes', 0, 360, 'minutes');
+    check('Night brightness', 'night.brightness', 0, 100, '%');
+    check('Rotation seconds', 'rotation.seconds', 3, 3600, 'seconds');
+    return errors;
+  }
+
   function isPlainObject(v) {
     return v !== null && typeof v === 'object' && !Array.isArray(v);
   }
@@ -375,11 +421,20 @@
   // way, per D8. Shared by the display (getConfigAsync, debug overrides
   // applied) and the admin panel (getStoredAsync, raw — the admin form
   // must never bake ?zone=/?scale= debug overrides into a saved config).
+  // The last config the server answered with, kept for this page's lifetime.
+  // When a later fetch fails (the server restarting, a Wi-Fi blip) the board
+  // keeps showing this instead of dropping to the empty localStorage config,
+  // which would flip the screen to the first-run "not set up" page.
+  let lastGoodServerConfig = null;
   async function getStoredAsync() {
     try {
       const res = await fetch('/api/config', { cache: 'no-store' });
-      if (res.ok) return migrateStored(await res.json());
-    } catch (e) { /* not running under the shell server — fall through */ }
+      if (res.ok) {
+        lastGoodServerConfig = migrateStored(await res.json());
+        return lastGoodServerConfig;
+      }
+    } catch (e) { /* not running under the shell server, or it is down — fall through */ }
+    if (lastGoodServerConfig) return lastGoodServerConfig;
     return loadStored();
   }
 
@@ -397,7 +452,7 @@
     return applyOverrides(deepMerge(defaults(), await getStoredAsync()));
   }
 
-  global.SBConfig = { defaults, deepMerge, getConfig, getConfigAsync, getStoredAsync, save, debugParams, needsSetup,
+  global.SBConfig = { numberErrors, defaults, deepMerge, getConfig, getConfigAsync, getStoredAsync, save, debugParams, needsSetup,
     applyOverrides, layoutFactor, LAYOUT_MIN, LAYOUT_MAX, LAYOUT_GROUPS, STORAGE_KEY,
     PATTERN_DEFAULTS, PATTERN_MAX_ALPHA, GLOW_MAX_ALPHA };
 

@@ -51,6 +51,8 @@ PRAYERS = ("fajr", "sunrise", "luhr", "asr", "magrib", "isha")
 ZONES, MONTHS = 13, 12
 # Files the display may be served from the active set (the data files + their manifest).
 SERVED = re.compile(r"^(zone\d\d-\d\d\.json|zones\.json|manifest\.json)$")
+MONTH_ABBR = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+TIME_RE = re.compile(r"^(1[0-2]|[1-9]):[0-5][0-9] (AM|PM)$")
 DAYS_IN_MONTH = {1: (31,), 2: (28, 29), 3: (31,), 4: (30,), 5: (31,), 6: (30,),
                  7: (31,), 8: (31,), 9: (30,), 10: (31,), 11: (30,), 12: (31,)}
 
@@ -113,10 +115,22 @@ def check_zone_file(name, body):
     days = doc.get("days") if isinstance(doc, dict) else None
     if not isinstance(days, list) or len(days) not in DAYS_IN_MONTH[month]:
         return "%s has the wrong number of days" % name
-    for row in days:
+    if doc.get("zone") != m.group(1):
+        return "%s names the wrong zone" % name
+    for i, row in enumerate(days):
         if not isinstance(row, dict) or any(not isinstance(row.get(k), str) or not row.get(k)
                                             for k in ("date",) + PRAYERS):
             return "%s has a day without all six prayer times" % name
+        if row["date"] != "%d-%s" % (i + 1, MONTH_ABBR[month - 1]):
+            return "%s has the wrong date on row %d (%s)" % (name, i + 1, row["date"])
+        mins = []
+        for k in PRAYERS:
+            if not TIME_RE.match(row[k]):
+                return "%s: %s on %s is not a time (%s)" % (name, k, row["date"], row[k])
+            hh, mm, ap = int(row[k][:-6]) % 12, int(row[k][-5:-3]), row[k][-2:]
+            mins.append((hh + (12 if ap == "PM" else 0)) * 60 + mm)
+        if any(a >= b for a, b in zip(mins, mins[1:])):
+            return "%s: prayer times on %s are out of order" % (name, row["date"])
     return None
 
 

@@ -229,6 +229,63 @@ def read_config():
         return None
 
 
+# ── Sane limits for every number a caretaker types ─────────────────────
+# Mirrors SBConfig.numberErrors in display/js/config.js (keep the two in step;
+# docs/CONFIG-SCHEMA.md lists the limits). Minutes unless noted. An absent key
+# is skipped; null (a blank field), a non-number or a value outside min..max
+# is refused, so a bad value never reaches config.json from any client.
+MAX_MINUTES = 120
+PRAYER_NAMES = {"fajr": "Fajr", "luhr": "Zuhr", "asr": "Asr", "magrib": "Maghrib", "isha": "Isha"}
+
+
+def number_errors(config):
+    """List of plain-language problems with the numbers in a config (empty = fine)."""
+    errors = []
+
+    def get(path):
+        cur = config
+        for k in path.split("."):
+            if not isinstance(cur, dict) or k not in cur:
+                return None, False
+            cur = cur[k]
+        return cur, True
+
+    def check(label, path, lo, hi, unit="minutes"):
+        v, found = get(path)
+        if not found:
+            return
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v or v in (float("inf"), float("-inf")):
+            errors.append(f"{label}: enter a number.")
+        elif v < lo or v > hi:
+            errors.append(f"{label}: must be between {lo} and {hi} {unit}.")
+
+    def offset_rule(label, base):
+        rule, found = get(base)
+        if found and isinstance(rule, dict) and rule.get("mode") == "offset":
+            check(f"{label} iqamah minutes", base + ".minutes", 0, MAX_MINUTES)
+
+    for k, name in PRAYER_NAMES.items():
+        offset_rule(name, "iqamah." + k)
+        offset_rule(f"Ramadan override ({k})", "ramadan.iqamahOverrides." + k)
+        check(f"Salah duration for {name}", "screens.salahDuration." + k, 1, MAX_MINUTES)
+    check("Azan screen", "screens.azan", 0, MAX_MINUTES)
+    check("Iqamah warning screen", "screens.iqamahWarning", 0, MAX_MINUTES)
+    check("After-salah screen", "screens.after", 0, MAX_MINUTES)
+    if get("jumuah.enabled")[0]:
+        if get("jumuah.iqamahMode")[0] == "afterAzan":
+            check("Jumu'ah iqamah (minutes after the azan)", "jumuah.iqamahAfterAzan", 1, MAX_MINUTES)
+        check("Khutbah length", "jumuah.khutbahMinutes", 1, MAX_MINUTES)
+        check("Sunnah time", "jumuah.sunnahMinutes", 0, MAX_MINUTES)
+        check("Jumu'ah salah duration", "jumuah.salahDuration", 1, MAX_MINUTES)
+    if get("luha.enabled")[0] or get("luha.showOnMain")[0]:
+        check("Luha wait after sunrise", "luha.waitAfterSunrise", 0, MAX_MINUTES)
+    check("Night dimming after Isha", "night.afterIshaMinutes", 0, 360)
+    check("Night dimming before Fajr", "night.beforeFajrMinutes", 0, 360)
+    check("Night brightness", "night.brightness", 0, 100, "%")
+    check("Rotation seconds", "rotation.seconds", 3, 3600, "seconds")
+    return errors
+
+
 def write_config(obj):
     """Atomically persist config.json; raises OSError on a real write failure."""
     os.makedirs(os.path.dirname(CONFIG_PATH), exist_ok=True)
@@ -336,7 +393,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                                 "waitSeconds": AUTH.wait_for(self._bucket())})
 
     def _login(self):
-        obj = self._read_body() or {}
+        obj = self._body_obj()
+        if obj is None:
+            return
         status, token, retry = AUTH.login(str(obj.get("pin") or ""), self._bucket())
         if status == "ok":
             return self._session_json(200, {"ok": True}, token)
@@ -352,7 +411,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return self._session_json(200, {"ok": True}, None)
 
     def _set_pin(self):
-        obj = self._read_body() or {}
+        obj = self._body_obj()
+        if obj is None:
+            return
         status, token, retry, err = AUTH.change_pin(
             str(obj.get("pin") or ""), str(obj.get("current") or ""),
             self._token(), self._bucket())
@@ -392,6 +453,17 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return json.loads(raw.decode("utf-8"))
         except (ValueError, UnicodeDecodeError):
             return None
+
+    def _body_obj(self):
+        """The JSON body as a dict ({} when there is none). A body that is valid
+        JSON but not an object ([1], "x", 5) answers 400 and returns None."""
+        obj = self._read_body()
+        if obj is None:
+            return {}
+        if not isinstance(obj, dict):
+            self._json(400, {"ok": False, "error": "body must be a JSON object"})
+            return None
+        return obj
 
     # ── GET ──────────────────────────────────────────────────
     def do_GET(self):
@@ -476,6 +548,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             obj = self._read_body()
             if not isinstance(obj, dict):
                 return self._json(400, {"ok": False, "error": "body must be a JSON config object"})
+            problems = number_errors(obj)
+            if problems:
+                return self._json(400, {"ok": False, "error": problems[0], "errors": problems})
             try:
                 write_config(obj)
                 return self._json(200, {"ok": True})
@@ -601,7 +676,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self._json(500, {"ok": False, "error": str(e)})
 
     def _set_time(self):
-        obj = self._read_body() or {}
+        obj = self._body_obj()
+        if obj is None:
+            return
         iso = obj.get("iso")
         if not iso:
             return self._json(400, {"ok": False, "error": "missing iso"})
@@ -615,7 +692,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             ok, out, err = run_helper(HOTSPOT_SH, action)
             return self._json(200 if ok else 500, {"ok": ok, "output": out, "error": None if ok else (err or out)})
         if action == "config":
-            obj = self._read_body() or {}
+            obj = self._body_obj()
+            if obj is None:
+                return
             ssid = str(obj.get("ssid") or "").strip()
             password = str(obj.get("password") or "")
             if not ssid:
@@ -630,7 +709,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         """Push a forced state and/or a test time to the board (or clear it).
         Time only (no state) = the board runs LIVE as if it were that time —
         every screen changes by itself, the clock keeps ticking. Auto-expires."""
-        obj = self._read_body() or {}
+        obj = self._body_obj()
+        if obj is None:
+            return
         t = obj.get("t")
         if obj.get("clear") or not (obj.get("state") or t):
             with _PREVIEW_LOCK:
@@ -691,7 +772,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return self._json(200, {"available": True, "networks": networks})
 
     def _wifi_connect(self):
-        obj = self._read_body() or {}
+        obj = self._body_obj()
+        if obj is None:
+            return
         ssid = str(obj.get("ssid") or "").strip()
         password = str(obj.get("password") or "")
         if not ssid:

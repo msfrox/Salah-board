@@ -105,7 +105,7 @@
   function iqamahRowHtml(prayer) {
     return `
       <div class="subcard" data-prayer="${prayer.key}">
-        <h4>${prayer.label}</h4>
+        <h4 role="heading" aria-level="3">${prayer.label}</h4>
         <label class="field">
           <span>Mode</span>
           <select data-path="iqamah.${prayer.key}.mode" class="iqamah-mode">
@@ -116,7 +116,7 @@
         <div class="mode-offset">
           <label class="field">
             <span>Minutes after azan</span>
-            <input type="number" min="0" step="1" data-path="iqamah.${prayer.key}.minutes" data-number>
+            <input type="number" min="0" max="120" step="1" data-path="iqamah.${prayer.key}.minutes" data-number>
           </label>
           <label class="field">
             <span>Round up to nearest</span>
@@ -138,7 +138,7 @@
     return `
       <label class="field">
         <span>${prayer.label}</span>
-        <input type="number" min="1" step="1" data-path="screens.salahDuration.${prayer.key}" data-number>
+        <input type="number" min="1" max="120" step="1" data-path="screens.salahDuration.${prayer.key}" data-number>
       </label>`;
   }
 
@@ -175,7 +175,7 @@
   function patternRowsHtml(group) {
     if (!SBConfig.PATTERN_DEFAULTS.pages[group.id]) return '';
     const id = group.id, base = `layout.pattern.pages.${id}`;
-    return `<h4>Background pattern &amp; glow</h4>` +
+    return `<h4 role="heading" aria-level="3">Background pattern &amp; glow</h4>` +
       rangeRowHtml(`pattern-vis-${id}`, 'Pattern visibility', `${base}.visibility`, 0, 100, 5, '%') +
       rangeRowHtml(`pattern-size-${id}`, 'Pattern size', `${base}.size`, 50, 200, 10, '%') +
       rangeRowHtml(`pattern-glow-${id}`, 'Glow', `${base}.glow`, 0, 100, 5, '%') + `
@@ -202,7 +202,7 @@
   // preview to that screen (advanced.js listens for the toggle).
   function layoutGroupHtml(group) {
     const showRows = group.id === 'normal'
-      ? `<h4>Show on the normal screen</h4><div id="layout-show-rows" class="checkbox-col"></div>` : '';
+      ? `<h4 role="heading" aria-level="3">Show on the normal screen</h4><div id="layout-show-rows" class="checkbox-col"></div>` : '';
     return `
       <details class="layout-group" data-group="${group.id}" data-state="${group.state}"${group.id === 'normal' ? ' open' : ''}>
         <summary>${group.title}</summary>
@@ -249,7 +249,7 @@
           <div class="mode-offset">
             <label class="field">
               <span>Minutes after azan</span>
-              <input type="number" min="0" step="1" data-path="ramadan.iqamahOverrides.${prayer.key}.minutes" data-number>
+              <input type="number" min="0" max="120" step="1" data-path="ramadan.iqamahOverrides.${prayer.key}.minutes" data-number>
             </label>
             <label class="field">
               <span>Round up to nearest</span>
@@ -413,6 +413,32 @@
     // (The Time tab manages #time-status itself — see time.js.)
 
     updateModeVisibility(document);
+    refreshIqamahWarnings();
+  }
+
+  // Warn (never block) when a fixed iqamah time falls inside the azan screen on
+  // some days of the year: the board then moves it, so the caretaker's time is
+  // not what the hall sees. Reads the timetable for the form's zone.
+  let _iqWarnSeq = 0;
+  async function refreshIqamahWarnings() {
+    const box = $('#iqamah-warnings');
+    if (!box) return;
+    const seq = ++_iqWarnSeq;
+    let list = [];
+    try {
+      const config = collectForm(await loadConfig());
+      PT.configure({ dataBase: '../display/data' });   // the engine's default './data' is relative to the display page
+      const months = await SBEngine.loadYearMonths(config.zone);
+      list = SBEngine.fixedIqamahWarnings(config, months);
+    } catch (e) { /* no timetable or no form yet: no warning */ }
+    if (seq !== _iqWarnSeq) return;   // a newer edit is already being checked
+    const name = k => (PRAYERS.find(p => p.key === k) || {}).label || k;
+    box.innerHTML = list.map(w =>
+      `<p><strong>${escapeAttr(name(w.prayer))}</strong>: the fixed iqamah ${escapeAttr(w.fixed)} falls inside the azan screen on ` +
+      `${w.days} of ${w.total} days (the latest azan is ${escapeAttr(w.latestAzan)}). On those days the board moves the iqamah ` +
+      `to the end of the azan screen plus 10 minutes. A fixed time of ${escapeAttr(w.safeFrom)} or later never overlaps, ` +
+      `or use "Offset after azan".</p>`).join('');
+    box.hidden = list.length === 0;
   }
 
   function refreshPrimaryLangOptions(currentLangs) {
@@ -440,7 +466,7 @@
       } else if (el.dataset.time === 'ampm') {
         val = inputValueToAmpm(el.value);
       } else if (el.hasAttribute('data-number')) {
-        val = el.value === '' ? 0 : Number(el.value);
+        val = el.value.trim() === '' ? null : Number(el.value); // blank stays blank: validate() asks for a number
       } else {
         val = el.value;
       }
@@ -526,41 +552,23 @@
       const rule = config.iqamah && config.iqamah[p.key];
       if (!rule) { errors.push(`Missing iqamah rule for ${p.label}.`); return; }
       if (rule.mode === 'fixed' && !rule.time) errors.push(`${p.label} iqamah: fixed time is required.`);
-      if (rule.mode === 'offset' && !(Number(rule.minutes) >= 0)) errors.push(`${p.label} iqamah: minutes must be 0 or more.`);
-    });
-    ['azan', 'iqamahWarning', 'after'].forEach(k => {
-      if (!(Number(config.screens[k]) >= 0)) errors.push(`Screen duration "${k}" must be 0 or more.`);
-    });
-    PRAYERS.forEach(p => {
-      if (!(Number(config.screens.salahDuration[p.key]) > 0)) errors.push(`Salah duration for ${p.label} must be more than 0.`);
     });
     if (config.jumuah.enabled) {
-      if (config.jumuah.iqamahMode === 'afterAzan') {
-        if (!(Number(config.jumuah.iqamahAfterAzan) > 0)) errors.push("Jumu'ah iqamah: minutes after the azan must be more than 0.");
-      } else if (!config.jumuah.iqamah) errors.push("Jumu'ah iqamah time is required when Jumu'ah mode is enabled.");
-      if (!(Number(config.jumuah.khutbahMinutes) > 0)) errors.push("Khutbah length must be more than 0 minutes.");
+      if (config.jumuah.iqamahMode !== 'afterAzan' && !config.jumuah.iqamah) errors.push("Jumu'ah iqamah time is required when Jumu'ah mode is enabled.");
       if ($('#bayan-enabled').checked && !config.jumuah.bayan) errors.push("Bayan start time is required when the bayan is switched on.");
-      if (!(Number(config.jumuah.sunnahMinutes) >= 0)) errors.push("Sunnah time must be 0 minutes or more.");
-      if (!(Number(config.jumuah.salahDuration) > 0)) errors.push("Jumu'ah salah duration must be more than 0.");
     }
     if (config.jumuah.bayanDate) {
       const d = new Date(config.jumuah.bayanDate + 'T12:00:00');
       if (isNaN(d.getTime())) errors.push("Bayan date is not a valid date.");
       else if (d.getDay() !== 5) errors.push("Bayan date must be a Friday (or leave it empty).");
     }
-    if ((config.luha.enabled || config.luha.showOnMain) && !(Number(config.luha.waitAfterSunrise) >= 0)) {
-      errors.push('Luha wait-after-sunrise must be 0 or more.');
-    }
     if (config.ramadan && config.ramadan.iqamahOverrides) {
       Object.keys(config.ramadan.iqamahOverrides).forEach(key => {
         const rule = config.ramadan.iqamahOverrides[key];
         if (rule.mode === 'fixed' && !rule.time) errors.push(`Ramadan override (${key}): fixed time is required.`);
-        if (rule.mode === 'offset' && !(Number(rule.minutes) >= 0)) errors.push(`Ramadan override (${key}): minutes must be 0 or more.`);
       });
     }
-    const brightness = Number(config.night.brightness);
-    if (!(brightness >= 0 && brightness <= 100)) errors.push('Night brightness must be between 0 and 100.');
-    if (!(Number(config.rotation.seconds) >= 3)) errors.push('Rotation seconds should be at least 3.');
+    errors.push(...SBConfig.numberErrors(config));
 
     LAYOUT_GROUPS.forEach(group => group.items.forEach(item => {
       const v = Number(getPath(config, layoutPath(group, item.key)));
@@ -713,6 +721,7 @@
   function wireEvents() {
     document.addEventListener('change', e => {
       if (e.target.classList.contains('iqamah-mode')) updateModeVisibility(document);
+      if (e.target.matches('[data-path^="iqamah."], [data-path^="ramadan."], [data-path="screens.azan"], [data-path="zone"], #zone-select')) refreshIqamahWarnings();
       if (e.target.id === 'bayan-enabled') {
         $('#bayan-details').classList.toggle('hidden', !e.target.checked);
       }

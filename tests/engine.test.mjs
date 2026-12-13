@@ -244,3 +244,86 @@ test('SBState.reloadSafe: a new timetable never reloads the page from azan to th
   for (const s of ['AZAN', 'BETWEEN', 'IQAMAH', 'SALAH', 'JUMUAH', 'KHUTBAH']) assert.strictEqual(S.reloadSafe(s), false, s);
   for (const s of ['NORMAL', 'AFTER', 'LUHA_WAIT', 'LUHA_OPEN', 'NIGHT']) assert.strictEqual(S.reloadSafe(s), true, s);
 });
+
+// ── 2027 sweep: no overlapping segments, fixed iqamah inside the azan screen moves ──
+test('default config: no overlapping segments on any day of 2027 in any zone', async () => {
+  const conf = cfg();
+  const bad = [];
+  for (let zi = 1; zi <= 13; zi++) {
+    const z = String(zi).padStart(2, '0');
+    for (let m = 0; m < 12; m++) {
+      for (let d = 1; d <= 31; d++) {
+        const dt = new Date(2027, m, d, 12);
+        if (dt.getMonth() !== m) continue;
+        const row = await E.loadRowForDate(z, dt);
+        assert.ok(row, `row for ${z} ${ymd(dt)}`);
+        const plan = E.buildDayPlan(dt, row, conf);
+        for (let i = 1; i < plan.length; i++) {
+          if (plan[i].start < plan[i - 1].end) bad.push(`${z} ${ymd(dt)} ${plan[i - 1].state}/${plan[i - 1].prayer} vs ${plan[i].state}/${plan[i].prayer}`);
+        }
+      }
+    }
+  }
+  assert.deepEqual(bad.slice(0, 5), []);
+});
+
+test('fixed iqamah inside the azan screen moves to azan-screen end + 10 min (zone 01, 28 Sep 2027)', async () => {
+  const dt = new Date(2027, 8, 28, 12);
+  const row = await E.loadRowForDate('01', dt);
+  const plan = E.buildDayPlan(dt, row, cfg());
+  const isha = plan.filter(s => s.prayer === 'isha');
+  const azan = isha.find(s => s.state === 'AZAN');
+  const iq = isha.find(s => s.state === 'IQAMAH');
+  assert.equal(hm(azan.end), '19:18');
+  assert.equal(hm(iq.start), '19:28');                 // 7:15 PM fixed was inside 7:13–7:18
+  assert.ok(isha.some(s => s.state === 'BETWEEN'));    // the countdown screen is back
+  // a fixed time that is already after the azan screen is left alone
+  const late = E.buildDayPlan(dt, row, cfg({ iqamah: { isha: { mode: 'fixed', time: '7:45 PM' } } }));
+  assert.equal(hm(late.find(s => s.prayer === 'isha' && s.state === 'IQAMAH').start), '19:45');
+});
+
+// ── admin warning: fixed iqamah inside the azan screen ───
+const yearMonths = async (zone) => E.loadYearMonths(zone);
+
+test('fixed iqamah warning: default Isha 7:15 PM overlaps the azan screen on most days (zone 01)', async () => {
+  const w = E.fixedIqamahWarnings(cfg(), await yearMonths('01'));
+  const isha = w.find(x => x.prayer === 'isha');
+  assert.ok(isha, 'default fixed Isha 7:15 PM is flagged');
+  assert.equal(isha.fixed, '7:15 PM');
+  assert.ok(isha.days > 200 && isha.days <= isha.total, `${isha.days} of ${isha.total}`);
+  // the suggested time really is clear of the azan screen on every day
+  const safe = cfg({ iqamah: { isha: { mode: 'fixed', time: isha.safeFrom } } });
+  assert.equal(E.fixedIqamahWarnings(safe, await yearMonths('01')).find(x => x.prayer === 'isha'), undefined);
+});
+
+test('fixed iqamah warning: offset rules and a late fixed time give no warning', async () => {
+  const c = cfg({ iqamah: { isha: { mode: 'offset', minutes: 10, round: 5 } } });
+  assert.deepEqual(E.fixedIqamahWarnings(c, await yearMonths('01')).filter(x => x.prayer === 'isha'), []);
+  const late = cfg({ iqamah: { isha: { mode: 'fixed', time: '9:30 PM' } } });
+  assert.deepEqual(E.fixedIqamahWarnings(late, await yearMonths('01')).filter(x => x.prayer === 'isha'), []);
+});
+
+test('fixed iqamah warning: a Ramadan fixed override is checked when Ramadan mode is on', async () => {
+  const c = cfg({ ramadan: { enabled: true, iqamahOverrides: { isha: { mode: 'fixed', time: '6:00 PM' } } },
+                  iqamah: { isha: { mode: 'offset', minutes: 15, round: 0 } } });
+  const isha = E.fixedIqamahWarnings(c, await yearMonths('01')).find(x => x.prayer === 'isha');
+  assert.ok(isha && isha.days === isha.total, 'a 6:00 PM fixed Isha is inside the azan screen every day');
+});
+
+// ── "Khutbah in NaN min": a non-numeric stored duration must not make Invalid Dates ──
+test('a non-numeric screen length counts as 0; Jumu\'ah times and the plan stay valid dates', async () => {
+  const dt = new Date(2026, 11, 11, 12);   // a Friday
+  const row = await E.loadRowForDate('01', dt);
+  const conf = cfg({ screens: { azan: 'abc', iqamahWarning: 'x' } });
+  const p = E.jumuahPlan(dt, row, conf);
+  for (const k of ['azan', 'azanEnd', 'khutbah', 'iqamah']) assert.ok(!isNaN(p[k].getTime()), k);
+  assert.equal(E.addMinutes(dt, '5').getTime() - dt.getTime(), 5 * 60000);   // a numeric string adds, not concatenates
+  for (const s of E.buildDayPlan(dt, row, conf)) {
+    assert.ok(!isNaN(s.start.getTime()) && !isNaN(s.end.getTime()), `${s.state} ${s.prayer}`);
+  }
+});
+
+test('ui.js never prints NaN for a Jumu\'ah countdown (target or now invalid)', () => {
+  const src = fs.readFileSync(path.join(DISPLAY, 'js', 'ui.js'), 'utf8');
+  assert.match(src, /Number\.isFinite\(mins\)/);
+});
