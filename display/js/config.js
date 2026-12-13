@@ -375,11 +375,20 @@
   // way, per D8. Shared by the display (getConfigAsync, debug overrides
   // applied) and the admin panel (getStoredAsync, raw — the admin form
   // must never bake ?zone=/?scale= debug overrides into a saved config).
+  // The last config the server answered with, kept for this page's lifetime.
+  // When a later fetch fails (the server restarting, a Wi-Fi blip) the board
+  // keeps showing this instead of dropping to the empty localStorage config,
+  // which would flip the screen to the first-run "not set up" page.
+  let lastGoodServerConfig = null;
   async function getStoredAsync() {
     try {
       const res = await fetch('/api/config', { cache: 'no-store' });
-      if (res.ok) return migrateStored(await res.json());
-    } catch (e) { /* not running under the shell server — fall through */ }
+      if (res.ok) {
+        lastGoodServerConfig = migrateStored(await res.json());
+        return lastGoodServerConfig;
+      }
+    } catch (e) { /* not running under the shell server, or it is down — fall through */ }
+    if (lastGoodServerConfig) return lastGoodServerConfig;
     return loadStored();
   }
 
