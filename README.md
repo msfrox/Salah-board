@@ -10,7 +10,7 @@ tracking, and works fully offline. Any masjid, anywhere in Sri Lanka, can
 set one up for roughly the cost of a small Linux box or old tablet and
 any HDMI screen.
 
-> **Status: pre-1.0, running in a masjid.** The web display and the settings panel are
+> **Status: v1.0.0, running in a masjid.** The web display and the settings panel are
 > built and live on the **Linux kiosk** (`deploy/`), which is the interim board. The target
 > is an **Android TV box** (`android/`); that waits until a box that meets the requirements
 > is found ([ADR 0001, Amendment 1](decisions/0001-linux-kiosk-is-v1-android-is-parked.md)).
