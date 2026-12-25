@@ -68,6 +68,7 @@ sanity screen rather than silent wrongness.
 **D6 — Data bundled, refresh optional.** All 156 zone files (~600 KB) ship
 inside the APK/repo. Online refresh (M5) compares a version/hash from
 pray.sakina.lk and updates local copies — needed only if ACJU revises tables.
+On the Linux kiosk this is built (`deploy/datarefresh.py`) and also runs by itself.
 
 **D7 — Config lives on the device as one JSON file.** Read by the display
 at boot and on admin save (shell tells the WebView to reload config).

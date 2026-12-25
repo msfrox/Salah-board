@@ -6,6 +6,9 @@ reference). Sizes scale with the existing `--sb-scale` / vmin system.
 English mockups; the real board stays multilingual (Tamil / Sinhala /
 English / Arabic).
 
+> The high-contrast design is now the app's `default` theme; where this file says
+> "proposed", read it as the original brief.
+>
 > These are **design references**, not the shipped app. The live app is the
 > plain HTML/CSS/JS in `display/`. See “Mapping to the app” below for how to
 > port them into `themes/` and `ui.js`. To eyeball everything at once open

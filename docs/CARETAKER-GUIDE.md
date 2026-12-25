@@ -59,7 +59,10 @@
 
 ## If the clock was wrong after a power cut
 
-*For: Both (the on-screen prompt is the same; the remote buttons are Android box, later).*
+*For: Android box (later).*
+
+**Linux board (today):** there is no automatic prompt. Check the clock after a
+power cut; if it is wrong, set it in settings on the **Time** tab.
 
 Cheap boxes without a battery-backed clock can forget the time after a
 power cut. Salah Board detects this on its own: if the clock looks wrong
@@ -101,8 +104,9 @@ without updating the whole program:
 4. If something looks wrong, press **Go back to …** to return to the
    previous timetable (or the one that came with the board).
 
-The board never updates its timetable by itself. If the download fails or
-does not check out, nothing changes and the old timetable keeps running. If
+When it is online the board also checks by itself twice a day and takes a
+revised timetable. A timetable you went back from is not taken again unless you
+press Update. If the download fails or does not check out, nothing changes and the old timetable keeps running. If
 the board is not on the internet the card says so and everything else works
 as normal.
 

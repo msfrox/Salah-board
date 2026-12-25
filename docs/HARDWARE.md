@@ -55,8 +55,7 @@ General guidance until photos from a real installation are added here:
   also powers back on.
 - A cheap surge protector is worth it for a device left permanently on.
 
-**Photos from a real installation are still needed** — this section will
-get them once a first physical deployment exists; text guidance above is
+**Photos from a real installation are still needed**; the text above is
 deliberately generic until then rather than inventing specifics.
 
 ## Choosing an Android box (the target board)  **[Android target]**

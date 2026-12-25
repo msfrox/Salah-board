@@ -1,100 +1,131 @@
 # Salah Board
 
-**Free, open-source prayer display for masjids** — built for Sri Lanka
-(official **ACJU** timetable, Shafi'i), designed to run as a
-Linux kiosk (a small Debian PC or tablet) on any TV or HDMI screen.
+A free, open-source prayer-time display for masjids in Sri Lanka: the official
+**ACJU** timetable (Shafi'i) on any TV or HDMI screen. It works fully offline,
+with no accounts, no cloud and no tracking. It runs in a masjid today on a
+Linux kiosk (a small x86 PC or tablet with Debian); an Android TV box is the
+planned next platform.
 
-Commercial masjid displays charge a large sum upfront — or worse, a
-subscription. Salah Board is free forever, has no accounts, no cloud, no
-tracking, and works fully offline. Any masjid, anywhere in Sri Lanka, can
-set one up for roughly the cost of a small Linux box or old tablet and
-any HDMI screen.
+![Frames from the app: the dim night screen changing to the main screen, with screen transitions switched on](review/transitions/wired/wake.jpg)
 
-> **Status: v1.0.0, running in a masjid.** The web display and the settings panel are
-> built and live on the **Linux kiosk** (`deploy/`), which is the interim board. The target
-> is an **Android TV box** (`android/`); that waits until a box that meets the requirements
-> is found ([ADR 0001, Amendment 1](decisions/0001-linux-kiosk-is-v1-android-is-parked.md)).
-> What is next: [`ROADMAP.md`](ROADMAP.md).
+*Frames captured on 5 December 2026, night screen to main screen. Screen
+transitions are off by default.*
 
----
+## What it does
 
-## What it does (target feature set)
+| Area | Features |
+|---|---|
+| Times | Live clock, the day's prayer times and sunrise by ACJU zone, next-prayer and iqamah countdowns |
+| Around each prayer | Azan screen with dua, dua between azan and iqamah, "straighten the rows", a near-black screen during salah, adhkar afterwards |
+| Friday | Sunnah, bayan and khutbah screens, speaker and topic |
+| Other times | Ramadan mode (imsak, iftar, iqamah overrides), Luha, night dim, Hijri date with a manual offset |
+| Notices | Pinned and rotating notices with date ranges |
+| Look | Four themes, four fonts, per-element size and visibility, optional screen transitions |
+| Languages | Tamil, Sinhala, English; duas in Arabic |
+| Settings | A web page served by the board, usable on the screen or from a phone, behind a PIN |
+| Network | Own WiFi hotspot, joining a WiFi network, setting the clock, choosing the display |
+| Upkeep | Updates to release tags with "go back"; timetable refresh from [pray.sakina.lk](https://pray.sakina.lk) |
 
-- Live clock, today's five prayer times + sunrise (ACJU zone timetable)
-- Next prayer countdown, then **iqamah countdown** after azan
-- Full display state machine: azan dua → dua between azan & iqamah →
-  "straighten the rows" → phones-off blackout during salah → adhkar after
-- **Jumu'ah mode** (bayan/khutbah timings, etiquette, silence during khutbah)
-- **Ramadan mode** (iqamah overrides, imsak/iftar)
-- **Luha** wait timer after sunrise (configurable, default 20 min)
-- Night dim/blackout between Isha and Fajr
-- Rotating notices & announcements (Eid times, events)
-- Hijri date with ±1 day adjustment (ACJU follows local moon sighting)
-- Multi-language content: Tamil, Sinhala, English, Arabic
-- Themes are plain HTML/CSS folders — anyone can contribute one
-- Per-board fine-tuning: resize or hide each element of the main screen,
-  with a live preview in the admin panel
-- Admin from any phone browser — the box serves its own settings panel
-  over WiFi, or via its own local hotspot when the masjid has no network
-- Survives power cuts on boxes with no clock battery (time-offset model)
-- **No azan audio.** The muezzin calls the azan; the screen only displays.
+No azan audio: the muezzin calls the azan and the screen only displays.
+The language packs are marked unreviewed; have a scholar check them.
 
-## Architecture in 30 seconds
+To put one up in your masjid, follow [`docs/SETUP-GUIDE.md`](docs/SETUP-GUIDE.md).
 
-```
-display/   Pure HTML/CSS/JS web app — the actual screen. No framework,
-           no build step. Runs in ANY browser (dev, Pi, smart TV) and
-           in Chromium --kiosk on the Linux board in production.
-deploy/    The Linux kiosk (interim board, live today): serve.py (static server + settings API),
-           systemd, Openbox, hotspot, WiFi, install scripts.
-android/   The target platform, waiting for a suitable box (ADR 0001 Amendment 1, card SB-9).
-           Thin Kotlin shell: HOME-launcher kiosk, boot receiver, WebView,
-           keep-screen-on, embedded admin HTTP server, LocalOnlyHotspot,
-           NTP time offset, crash watchdog. No display logic lives here.
-admin/     (served by serve.py) settings panel web UI, edited from a phone.
-docs/      Full spec, architecture, config schema, milestones, hardware guide.
-```
+## Run it
 
-Prayer-time data is bundled from [pray.sakina.lk](https://pray.sakina.lk)
-(sister project) — 13 ACJU zones × 12 months of static JSON, transcribed
-from official ACJU timetables. Times are solar-based and valid every year,
-so the app never *needs* the internet.
-
-## Quick start (development)
+Needs Python 3 (standard library only). The engine tests need Node (CI uses 22).
+There is nothing to install and no build step.
 
 ```bash
-# 1. Refresh the timetable data (optional: it is already bundled)
-python3 tools/sync-data.py --check   # or --from ../Prayer-Time-Site/data, or --url https://pray.sakina.lk/data/
-
-# 2. Serve the repo (any static server; this one adds no-cache headers)
 python3 deploy/serve.py 8080
-# board:    http://localhost:8080/display/  — add ?t=2026-07-02T12:10 to fake the clock
-# settings: http://localhost:8080/admin/    — or click the gear on the board
+# board:    http://localhost:8080/display/
+# settings: http://localhost:8080/admin/
 ```
 
-Serving the repo root (not just `display/`) keeps the on-device settings link
-working: the board's gear button opens `/admin/`, which shares its browser
-storage, so a Save reaches the display. To run it on a spare PC/tablet as a
-real auto-starting kiosk, see [`deploy/`](deploy/README.md).
+Serve the repo root, not just `display/`, so the board and the settings page are
+both reachable. Debug parameters on the board URL: `?t=2026-07-02T12:10` (fake
+clock), `?state=between`, `?zone=01`, `?lang=ta`, `?scale=1.2`,
+`?transitions=lively|fade|off`.
 
-## Documentation
+```bash
+node --test tests/*.test.mjs
+python3 -m unittest discover -s tests -p 'test_*.py'
+python3 -m unittest discover -s tools -p 'test_*.py'
+python3 tools/sync-data.py --check            # bundled timetable against its manifest
+python3 tools/sync-data.py --check-published  # against the live revision (needs internet)
+```
 
-| Doc | What's in it |
+```bash
+# Turn a Debian machine into a kiosk (see deploy/README.md).
+# not run on 25 Dec 2026: needs sudo and a spare machine
+sudo bash deploy/linux/install-kiosk.sh
+
+# Android shell (see android/README.md).
+# not run on 25 Dec 2026: no APK build in a docs pass
+cd android && ./gradlew :app:assembleDebug
+```
+
+## How it is built
+
+| Folder | What is in it |
 |---|---|
-| [`docs/SPEC.md`](docs/SPEC.md) | Feature spec, display state machine, rules |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Design decisions and reasoning |
-| [`docs/CONFIG-SCHEMA.md`](docs/CONFIG-SCHEMA.md) | `config.json` — the contract between all parts |
-| [`docs/MILESTONES.md`](docs/MILESTONES.md) | Build order M1→M5 with acceptance criteria |
-| [`docs/HARDWARE.md`](docs/HARDWARE.md) | What box/TV to buy, masjid setup guide |
+| `display/` | The screen: plain HTML, CSS and JavaScript. `data/` holds 13 zones x 12 months, `content/` the language packs, `themes/` one folder per theme |
+| `admin/` | The settings page |
+| `deploy/` | The Linux kiosk: `serve.py` (static files and settings API), updates, timetable refresh, install scripts; also a Windows stop-gap |
+| `android/` | A thin Kotlin kiosk shell, not yet verified on a real box |
+| `tools/`, `tests/` | Data sync and content review; engine, server and data tests |
 
-## License & data
+The screen state is worked out every second from the config, the timetable and
+the clock, so it recovers by itself after a restart. `config.json` is the one
+contract between the screen, the settings page and the shell
+([schema](docs/CONFIG-SCHEMA.md)). On the kiosk, `serve.py` stores it outside
+the repo, and the screen polls it, so a save from a phone appears within
+seconds. The board shows the device clock; on a board with no internet, set it
+from the settings page.
 
-- **Code:** GPL-3.0 — free forever; derivatives must stay open.
-- **Timetable data:** transcribed from official ACJU timetables via
-  [pray.sakina.lk](https://pray.sakina.lk) (CC BY-NC-SA 4.0). We do not
-  calculate prayer times; ACJU is the single source of truth.
-- **Religious content** (duas, reminders): sourced with references
-  (see `display/content/`); verify with your local ulama before release.
+## How it ships
 
-Contributions welcome: themes, Tamil/Sinhala translations, testing on
-different boxes, and upstream timetable corrections.
+A push to `main` updates no board. A release is a `vX.Y.Z` tag: a board moves to
+the newest one when its caretaker presses Update
+([`docs/RELEASING.md`](docs/RELEASING.md)). A new install reads its installer
+file (`deploy/linux/preseed.cfg`) from `main`, then moves to the newest tag.
+
+| Workflow | Runs on | What it does |
+|---|---|---|
+| `tests.yml` | pull requests, pushes to `main` | Node and Python tests, data check |
+| `debug-apk.yml` | pushes that touch `android/`, or by hand | Builds a debug APK; from `main`, updates the `debug-latest` pre-release |
+| `smoke-test.yml` | such pushes to `main`, or by hand | Starts the app on an emulator |
+| `release.yml` | an `android-v*` tag | Builds and signs the Android release |
+
+No workflow runs on a `vX.Y.Z` tag.
+
+| Secret (GitHub Actions) | Used by |
+|---|---|
+| `SALAH_KEYSTORE_BASE64`, `SALAH_KEYSTORE_PASSWORD`, `SALAH_KEY_ALIAS`, `SALAH_KEY_PASSWORD` | `release.yml`; whether they are set was not checked on 25 Dec 2026 |
+
+## Where to look next
+
+| Doc | Read it when |
+|---|---|
+| [`docs/SETUP-GUIDE.md`](docs/SETUP-GUIDE.md) | Setting up a board for a new masjid |
+| [`docs/CARETAKER-GUIDE.md`](docs/CARETAKER-GUIDE.md) | Looking after a board |
+| [`deploy/README.md`](deploy/README.md), [`INSTALL-DEBIAN.md`](deploy/linux/INSTALL-DEBIAN.md) | Installing and running the kiosk |
+| [`docs/HARDWARE.md`](docs/HARDWARE.md) | Choosing hardware |
+| [`docs/SPEC.md`](docs/SPEC.md), [`docs/CONFIG-SCHEMA.md`](docs/CONFIG-SCHEMA.md) | Changing how the screen behaves |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`decisions/`](decisions/) | Why it is built this way |
+| [`admin/api.md`](admin/api.md) | The settings API |
+| [`README-designs.md`](README-designs.md) | Themes and look |
+| [`docs/LOCAL-CONTEXT.md`](docs/LOCAL-CONTEXT.md) | Local practice (Jumu'ah, wording, display preferences) |
+| [`ROADMAP.md`](ROADMAP.md) | What is next |
+
+## License and data
+
+- **Code:** GPL-3.0 ([`LICENSE`](LICENSE)).
+- **Timetable:** transcribed from official ACJU timetables, via
+  [pray.sakina.lk](https://pray.sakina.lk) (CC BY-NC-SA 4.0). Salah Board does
+  not calculate prayer times.
+- **Religious text:** duas and reminders carry source references
+  (`display/content/`); check them with your local ulama.
+
+Contributions are welcome: themes, Tamil and Sinhala review, testing on other
+hardware, and timetable corrections.
