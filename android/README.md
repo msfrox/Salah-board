@@ -41,8 +41,9 @@ Facts that don't change:
 
 ## What's unverified
 
-This was written and code-reviewed without access to a physical Android
-device or emulator in this environment. Before ticking the M3/M4
+This was written without access to a physical Android device. CI only builds
+it and checks that it starts and stays up on an emulator
+(`.github/workflows/smoke-test.yml`). Before ticking the M3/M4
 acceptance boxes in `docs/MILESTONES.md`, run through them on real
 hardware:
 

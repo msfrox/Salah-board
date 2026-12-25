@@ -1,6 +1,6 @@
 # Milestones — build order for Claude Code (Sonnet)
 
-> **2026-11-16:** the live tracker is `ROADMAP.md` and the next cards are in `TASKS.md`.
+> Phases are in `ROADMAP.md`; work is tracked in GitHub issues.
 > ADR 0001 with **Amendment 1 (2026-11-18)**: Android is the target, the Linux kiosk is the
 > interim board. M3 and M4 wait for a suitable Android box (card SB-9), not a decision.
 > This file keeps the milestone specs.

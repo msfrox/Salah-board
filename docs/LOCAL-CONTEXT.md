@@ -11,20 +11,21 @@ use of the board, so they never have to be explained twice.
 > practice and preferences: no passwords, IP addresses, emails or personal
 > details (this repository is public).
 
-Last updated: 18 November 2026 (first-run setup for other masjids, §7).
+Last updated: 25 December 2026 (checked against the code and the workflow).
 
 ---
 
 ## 1. The pilot board
 
-- First live board: a masjid shown as **"AJM"** on the display, **ACJU zone 01**
-  (Colombo / Gampaha / Kalutara), Sri Lanka.
+- First live board: one masjid in Sri Lanka. Its name and zone are in the
+  board's own settings, not in this repository.
 - Hardware: a small x86 tablet/PC running the **Debian kiosk** (`deploy/`),
   driving an ordinary LED TV over HDMI at **1366×768**. Viewed from across the
   hall, mounted high.
 - **The Linux tablet is a stop-gap; an Android TV box is the target** (owner,
   18 Nov 2026: "the linux is a stop gap till i find the right android box").
-  The box requirements are in `TASKS.md` SB-9.
+  The box requirements are in [`HARDWARE.md`](HARDWARE.md) and
+  [issue #13](https://github.com/msfrox/Salah-board/issues/13).
 - **Network:** the board joins only the owner's phone hotspot, or runs its own
   hotspot — it is never on the masjid's WiFi, and nobody else has used the
   device. The settings PIN is still wanted, because untrained masjid staff
@@ -137,9 +138,8 @@ Last updated: 18 November 2026 (first-run setup for other masjids, §7).
 
 - Not a coder: explain **why** in plain language, give **one clear
   recommendation** (not a menu of options), use tables and short steps.
-- **Work directly on `main`**: commit and push there; no feature branches.
-  (Pushing to `main` no longer updates the board by itself; a release tag
-  does — see §1.)
+- Changes go through a pull request (`CLAUDE.md`). Pushing to `main` does not
+  update a board; a release tag does (§1).
 - Test properly before saying it's done (screenshots at 1366×768, all
   languages, banners on); don't trade quality for speed.
 - Markdown for documents; ask before creating a new document.
@@ -149,7 +149,8 @@ Last updated: 18 November 2026 (first-run setup for other masjids, §7).
 - **Looks and features stay as they are for now (20 Nov 2026):** "later. for now its working fine.
   let the looks and features be as is for now. do the backend changes." He wants to *try* small
   animations between screens ("a basic fade/slide sorta thing or bit advanced"); mocks are in
-  `review/transitions/`. Nothing is wired in until he picks. Hall photos (SB-8) are "later".
+  `review/transitions/`. Transitions were picked on 3 December and are
+  wired in, off by default. Hall photos (SB-8) are "later".
 
 - **Screen transitions (21 Nov 2026):** "its always a mix". He loves the *azan time becomes the Azan
   screen* morph (review/transitions/wild.html no. 2). **Rule: when the new screen is a quiet one (prayer

@@ -224,6 +224,8 @@ it. `config.json` is outside the repo and safe either way.
 
 ## If something's off
 
+- **Only the General tab opens in settings** (release v1.1.0 only): the Update
+  button cannot be reached. Update from a console instead ("From a console" above).
 - **Server not answering:** log in on the tablet (`Ctrl+Alt+F2` for a text
   console), then `systemctl status salahboard-server` and
   `curl -sI http://localhost:8080/display/`.

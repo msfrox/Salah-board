@@ -8,8 +8,7 @@ presses Update.** So the checklist below is the gate.
 
 Version numbers: `vMAJOR.MINOR.PATCH`. PATCH for fixes, MINOR for a feature or
 a timetable revision, MAJOR for anything that needs the installer re-run
-(new sudoers rule, new package). `v1.0.0` is Shehan's call, after SB-8 and the
-content reviews (the owner's notes). Only `vX.Y.Z` counts: `v1.0`, `v1.0.0-rc1`
+(new sudoers rule, new package). Only `vX.Y.Z` counts: `v1.0`, `v1.0.0-rc1`
 and `debug-latest` are ignored by boards. Android tags are `android-vX.Y.Z`
 (the APK workflow; Android is the target platform once a box is found, ADR 0001
 Amendment 1, card SB-9).
@@ -22,14 +21,15 @@ notes.
 ### 1. Tests (build machine)
 
 ```bash
-node --test tests/*.test.mjs                              # engine (20)
+node --test tests/*.test.mjs                              # engine, config, contrast, markup
 python3 -m unittest discover -s tests -p 'test_*.py'      # settings API, PIN, releases
 python3 -m unittest discover -s tools -p 'test_*.py'      # data sync
 python3 tools/sync-data.py --check                        # bundled timetable vs its own manifest
 python3 tools/sync-data.py --check-published              # bundled timetable and pt-core.js vs pray.sakina.lk
 ```
 
-All must pass. A failing `--check` also makes boards refuse the release.
+All must pass. `.github/workflows/tests.yml` runs the first four on every pull request and
+push to `main`; it does not run on a tag and does not run `--check-published`. A failing `--check` also makes boards refuse the release.
 
 `--check-published` needs internet. Exit 0: the bundle is the live revision. Exit 1: it is
 behind; **do not tag**. Run `python3 tools/sync-data.py --url --engine`, run the tests, commit,
@@ -98,7 +98,7 @@ from step 3.
 
 ### 6. The live board
 
-Shehan updates the masjid's board himself, from its settings page, after the
+The project owner updates the masjid's board, from its settings page, after a
 spare tablet has run the release for a day. Build sessions never push to it.
 
 #### Updating the live board (the first time, from a board older than v0.9.0)
@@ -123,31 +123,3 @@ service again (`config.json` is untouched either way).
 
 A board that already shows a version line on Settings > Network needs none of this:
 **Check for a new version**, **Update**, **Reload board**.
-
-## Release checks
-
-### v1.0.0, tagged 8 Dec 2026
-
-Shehan, 7 Dec 2026 (question K35b): "A. Tag 1.0.0 now; the release note says the two tablet checks were not run."
-Step 1 re-run on the tagged commit on 8 Dec: 22 node, 57 and 14 python tests pass; `--check` 0; `--check-published`
-0 (2026-11-26.3, 157 files, pt-core.js equal). Step 2 is the 7 Dec walk below (only docs changed since `04dcae1`).
-Steps 3 and 4 were **not run** (no spare tablet); the tag message says so.
-
-### v1.0.0, checked 7 Dec 2026 on `04dcae1`
-
-Shehan, 7 Dec 2026 (question K35): "Check the list now and tag it if it passes."
-
-| Step | Result |
-|---|---|
-| 1. Tests | Pass: 22 node, 57 and 14 python; `--check` 0; `--check-published` 0 (2026-11-26.3, 157 files, engine equal) |
-| 2. Day walk 1366x768 | Pass in headless Chromium, 96 screens, four themes, every listed time and state, Ramadan: no script errors, nothing off screen or overlapping |
-| 3. Airplane test on a spare tablet | **Not run**: needs the hardware |
-| 4. Update path on a spare tablet | **Not run**: needs the hardware (the scratch-clone update and rollback tests in step 1 pass) |
-
-Seen in step 2, not blocking: in the default theme a long pinned notice (80 characters)
-wraps to two lines; `docs/LOCAL-CONTEXT.md` section 4 says it should shrink instead.
-Also still open: SB-8 (hall sizing, parked) and the language packs say `reviewed: false`.
-So no `v1.0.0` tag that day; the choice was question K35b (answered 8 Dec, above).
-
-Question K29 (update the live board), Shehan, 7 Dec 2026: "I will do it this week."
-Back on 13 Dec.

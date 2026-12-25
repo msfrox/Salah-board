@@ -131,7 +131,8 @@ python3 deploy/datarefresh.py status      # also: check | refresh | rollback
 rm -rf ~/.config/salahboard/data/active   # emergency: serve the bundled timetable again
 ```
 
-Never refreshes by itself. `display/data/` (the bundled set) is never written.
+The server also checks by itself every 12 hours (every hour while offline) and takes a newer
+revision; one you went back from is not retaken. `display/data/` (the bundled set) is never written.
 
 Run these as the kiosk user, not root.
 
