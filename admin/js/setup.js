@@ -36,7 +36,7 @@
   document.head.appendChild(style);
 
   const EXAMPLE = 'The values filled in are an <b>example</b>: the practice of the first masjid that ' +
-    'used this board (Colombo). They are not a rule. Change anything that differs at your masjid.';
+    'used this board. They are not a rule. Change anything that differs at your masjid.';
 
   const STEPS = [
     { tab: 'general', title: 'Your masjid',

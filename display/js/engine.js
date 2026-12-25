@@ -212,7 +212,7 @@
   // time (`bayan`, null = no bayan); the khutbah lasts khutbahMinutes and
   // ends at the iqamah. Order: azan → azan screen → sunnah reminder → bayan
   // → khutbah → iqamah.
-  // The azan moves through the year (zone 01: 11:56–12:26), so the bayan
+  // The azan moves through the year (by about half an hour), so the bayan
   // starts at its set time OR once the azan screen and at least
   // sunnahMinutes of sunnah time have passed — whichever is later. That's
   // what masjids do in the late-azan months (the bayan starts later, the

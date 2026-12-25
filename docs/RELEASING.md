@@ -104,8 +104,8 @@ spare tablet has run the release for a day. Build sessions never push to it.
 #### Updating the live board (the first time, from a board older than v0.9.0)
 
 For a board with no PIN screen yet. Set the PIN **before** the board restarts on the
-new code, so nobody else can choose it first. Join the laptop and the board to your
-phone's hotspot, SSH to the board as the kiosk user (not root), then:
+new code, so nobody else can choose it first. Put the laptop and the board on the same
+network, SSH to the board as the kiosk user (not root), then:
 
 ```bash
 cd ~/Salah-board

@@ -21,7 +21,7 @@ is in the [README](README.md#where-to-look-next).
   ([ADR 0001](decisions/0001-linux-kiosk-is-v1-android-is-parked.md), amendment 1).
 - Theme sizing in the hall and the caretaker guide, on hold
   [#11](https://github.com/msfrox/Salah-board/issues/11).
-- Refresh the bundled times when ACJU changes Colombo's
+- Refresh the bundled times when ACJU revises them
   [#15](https://github.com/msfrox/Salah-board/issues/15).
 - Ideas not yet on an issue: [`docs/MILESTONES.md`](docs/MILESTONES.md) "Later".
 
