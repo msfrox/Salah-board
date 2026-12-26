@@ -68,7 +68,7 @@ configured — it's that Friday's own `luhr` azan time from the zone data
 the year), the usual `bayan` start (default 12:15 PM; null = no bayan) and
 the khutbah length (`khutbahMinutes`, default 7): azan → azan screen →
 sunnah reminder → bayan → khutbah (starts at iqamah − length) → iqamah.
-The azan moves through the year (zone 01: 11:56–12:26); on late-azan
+The azan moves through the year (by about half an hour); on late-azan
 Fridays the bayan starts after the azan screen + `sunnahMinutes` (default
 5) instead of its usual time — later bayan, same iqamah.
 

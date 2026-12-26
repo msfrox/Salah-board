@@ -1,5 +1,5 @@
 // "Salah in progress" is deliberately dim, but it must stay readable from across
-// the hall: about 3:1 on its black screen in every theme (Shehan, SB-DIM1 = B),
+// the hall: about 3:1 on its black screen in every theme (decided 12 Dec 2026),
 // and still well below the normal screen's text. Run: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert';

@@ -39,7 +39,7 @@ away; calmer and more appropriate to a masjid than the green/amber/red LED
 aesthetic. **Red is avoided entirely** — the “straighten the rows” and
 khutbah screens use warm gold, which feels instructive rather than alarming.
 
-**Motif:** the background medallion is the masjid’s own 10-fold girih rosette
+**Motif:** the background medallion is a 10-fold girih rosette
 (`assets/rosette-source.svg`, baked to `assets/rosette.png`), rendered as a
 faint, oversized, semi-transparent watermark — present but never competing
 with the numbers. A matching crescent-and-star (`assets/crescent-star.svg`)
@@ -87,8 +87,7 @@ or swap it for the bundled Noto Sans for zero new fonts.
 
 ## Assets
 
-- `assets/rosette-source.svg` — the exact masjid rosette (vector, from the
-  masjid). Negative-space fills; renders as black-on-transparent.
+- `assets/rosette-source.svg` — the rosette as vector art. Negative-space fills; renders as black-on-transparent.
 - `assets/rosette.png` — same rosette baked to **white-on-transparent** so it
   tints via `opacity` over any board colour. 760×760.
 - `assets/crescent-star.svg` — derived crescent + 5-point star, white stroke.

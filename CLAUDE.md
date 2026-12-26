@@ -22,7 +22,7 @@ folders and the commands are in `README.md`. This repository is public.
 ## How to work
 
 1. Read `docs/LOCAL-CONTEXT.md` first and keep it current: practice and
-   preferences only, no personal details, no masjid's name or town.
+   project decisions only, no personal details, no masjid's name or town.
 2. Read `ROADMAP.md`, `HANDOFF.md` and the GitHub issue you are doing. Read only
    the docs it links.
 3. Work is tracked in **GitHub issues** (`Salah-board#n`). `TASKS.md` is frozen

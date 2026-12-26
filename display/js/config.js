@@ -92,7 +92,7 @@
 
   // ── Background pattern + glow (default theme) ─────────────────────────
   // Per screen (keys = LAYOUT_GROUPS ids):
-  //   visibility 0–100, size 50–200 % — the masjid's rosette;
+  //   visibility 0–100, size 50–200 % — the rosette;
   //   glow 0–100 — a soft glow of the screen's colour behind its content
   //     (the khutbah screen's look, available on every screen);
   //   custom false → pattern + glow use the screen's own text colour

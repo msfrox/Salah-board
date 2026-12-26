@@ -18,8 +18,8 @@
     '<rect x="7" y="3" width="10" height="18" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/>' +
     '<line x1="3" y1="3" x2="21" y2="21"/></svg>';
 
-  // Shrink the masjid name to fit its row on one line (long names like
-  // "Athurugiriya Jumma Masjidh" otherwise wrapped and broke the layout).
+  // Shrink the masjid name to fit its row on one line (long names
+  // otherwise wrapped and broke the layout).
   // Cheap: only measures/adjusts when the name or available width changed.
   let _fitCache = { name: null, avail: 0, factor: 1 };
   function fitMasjidName(root, config) {

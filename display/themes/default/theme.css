@@ -10,7 +10,7 @@
    and layout rules as classic — this file re-skins colours/weights
    and re-weights the NORMAL hero; it does not add markup.
 
-   Background motif: the masjid's own girih rosette (assets/rosette.png,
+   Background motif: a girih rosette (assets/rosette.png,
    white-on-transparent, from assets/rosette-source.svg), used as a mask
    filled with the board's pattern colour (see "Background pattern" below). assets/crescent-star.svg is unused by
    this stylesheet (no markup hook renders it yet) but is bundled here
@@ -104,7 +104,7 @@ html, body {
   opacity: var(--glow-a);
 }
 
-/* ── Background pattern: the masjid's rosette ─────────────────────────
+/* ── Background pattern: the rosette ─────────────────────────
    One motif, composed differently on each screen to suit what it's for.
    The PNG (white on transparent) is a STENCIL filled with the screen's
    colour (--page-c, above), so it always matches the page. Admin →

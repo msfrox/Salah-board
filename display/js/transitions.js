@@ -1,6 +1,6 @@
 /* ============================================================
    Salah Board — transitions.js
-   The "lively" screen transitions: one per screen change, picked by Shehan
+   The "lively" screen transitions: one per screen change, picked
    on 3 Dec 2026 (mock 3: review/transitions/screens.html, SB-14). Adapted
    from that mock: the mock animated two iframes, here the old board is the
    clone SBUi lays over the live one (`ctx.old`) and the new board is the

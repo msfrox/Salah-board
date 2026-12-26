@@ -13,7 +13,7 @@ the docs each milestone lists — keep sessions token-light.
 
 ## M1 — Web display, complete state machine  `[x] done`
 **Read:** SPEC.md (all), CONFIG-SCHEMA.md, CLAUDE.md. Adapt
-`E:\GitHub\Prayer Time Site\assets\js\pt-core.js` for the engine.
+the Prayer Time Site's `assets/js/pt-core.js` for the engine.
 
 Build in `display/`: `index.html`, `js/engine.js` (timetable: parse, next
 prayer, rollover), `js/state.js` (state machine per SPEC), `js/ui.js`

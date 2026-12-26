@@ -1,13 +1,13 @@
 # 0002 — The timetable and the engine come from pray.gear.lk's published contract
 
-- **Status:** accepted 2026-12-02 on Shehan's word (re-decide sitting RD16), with Amendment 1 (2026-12-05, below): point 3 is now automatic: built and live since November. The site's address is now `pray.sakina.lk` (moved 25 to 26 Nov); where the text says `pray.gear.lk`, read the new address. Was proposed — pending Shehan's answers (the S15 planning sheet, Q10, Q11)
+- **Status:** accepted 2026-12-02 by the owner, with Amendment 1 (2026-12-05, below): point 3 is now automatic: built and live since November. The site's address is now `pray.sakina.lk` (moved 25 to 26 Nov); where the text says `pray.gear.lk`, read the new address. Was proposed, pending the owner's answers
 - **Date:** 2026-11-16
 - **Follows:** Prayer-Time-Site `decisions/0001-one-prayer-times-source-is-the-published-data-contract.md`
 
 ## Context
 
 `display/data/` holds a byte-identical copy of Prayer-Time-Site's 156 ACJU files, put there
-by `tools/sync-data.ps1`, a PowerShell script that looks for `E:\GitHub\Prayer Time Site`.
+by `tools/sync-data.ps1`, a PowerShell script that looks for a sibling checkout at a fixed Windows path.
 Development moved to Linux; the script no longer runs where the work happens.
 `display/js/engine.js` is a hand-adapted copy of the site's `pt-core.js` with iqamah logic
 mixed in, so a fix in one does not reach the other.
@@ -53,8 +53,7 @@ compare against. The family ADR above adds it (`data/manifest.json`).
 
 ## Amendment 1 — 2026-12-05: the timetable refreshes itself (card SB-13)
 
-Shehan, 3 Dec 2026, on the questions page (K33): *"the timetables has to auto refresh. all else
-good"*. This replaces the last two sentences of point 3 ("only when asked", "no silent
+Decided by the owner on 3 Dec 2026: the timetable has to refresh automatically. This replaces the last two sentences of point 3 ("only when asked", "no silent
 automatic update"). Everything else in point 3 stands: the full set of 157 files or the update
 is refused, the verified swap, the two-timetable "Go back", the reload after an update.
 
@@ -67,5 +66,5 @@ is refused, the verified swap, the two-timetable "Go back", the reload after an 
 - A revision the caretaker went back from is never retaken by itself; a newer one is, and a
   manual Update clears that.
 
-The last three points were decided on default on 5 Dec 2026 and are not yet seen by Shehan
-(HANDOFF, "Decided on default").
+The last three points were set by default on 5 Dec 2026 and are not yet confirmed by the
+owner.

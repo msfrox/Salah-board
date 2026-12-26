@@ -19,7 +19,7 @@ are never applied without that (card SB-10).
                                       // "not set up yet" instead of times (debug params
                                       // ?t= ?state= ?zone= skip it; ?setup=1 forces it).
   "masjid": {
-    "name": "Kollupitiya Jumma Masjid",
+    "name": "Town Jumma Masjid",
     "languages": ["ta", "en"]        // ordered; first = primary UI labels
   },
   "zone": "01",                       // ACJU zone "01".."13"
@@ -34,7 +34,7 @@ are never applied without that (card SB-10).
   "hijri": { "offsetDays": 0, "flipAtMaghrib": true },
 
   "transitions": {                    // animation when the screen changes (azan → between …)
-    "mode": "off",                    // "off" = hard cut (default until Shehan has seen it on
+    "mode": "off",                    // "off" = hard cut (default until the owner has seen it on
                                       // the board) · "fade" = the plain fade: the old board
                                       // fades out (opacity only, no blur) · "lively" = mock 3
                                       // (SB-14): one animation per screen change, built from
@@ -78,7 +78,7 @@ are never applied without that (card SB-10).
     // Sequence: azan (that Friday's luhr) → azan screen (screens.azan) →
     // sunnah reminder until the bayan → bayan → khutbah → the fixed `iqamah`.
     // The bayan starts at its time, or after the azan screen + sunnahMinutes
-    // if that's later (zone 01: late Dec–Apr, Jun–early Sep) — the iqamah
+    // if that's later (roughly late Dec–Apr, Jun–early Sep) — the iqamah
     // never moves (office lunch hours). Khutbah start is derived. Migration
     // (config.js migrateStored): "bayan": true/false (used briefly) →
     // "12:15 PM"/null; a stored "khutbah" start (used briefly) → iqamah =

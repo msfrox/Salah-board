@@ -39,7 +39,7 @@ writing Kotlin.
    itself stays open (it must load with nobody present).
 6. **Nothing board-specific lives in the repo.** No board's address or login is written in the repo; the repo documents a fresh install only.
 7. **Written for a stranger.** Even with one masjid today, the release, the install guide and
-   the caretaker guide assume someone who has never met Shehan.
+   the caretaker guide assume someone who has never met the owner.
 
 ## Consequences
 
@@ -49,17 +49,16 @@ writing Kotlin.
   M4's acceptance list is re-run against the kiosk as part of the release card.
 - The PIN is a small barrier for a small threat (a curious person on the WiFi). It is not
   hardening against an attacker with the device in hand, and the docs say so.
-- If Shehan answers Q19 with "Android first", points 1 and 2 swap, and points 3 to 7 stand.
+- If the owner chooses "Android first", points 1 and 2 swap, and points 3 to 7 stand.
 
 ## Amendment 1 — 2026-11-18: Android is the target; the Linux kiosk is the interim board
 
 - **Status of this ADR:** points 1–2 superseded by this amendment; points 3–7 accepted.
-- **Shehan, 18 Nov 2026 (answer to Q19):** "android is not parked. the linux is a stop gap
-  till i find the right android box. sadly still havent found it yet."
-- **Shehan, 18 Nov 2026 (Q20):** "yes right now only one masjidh but make it so i can give
-  this to others so they can use in their masjidhs as well."
-- **Shehan, 18 Nov 2026 (Q22, the PIN):** yes — "i had issues of the masjidh untrained staff
-  trying to do things"; "lets add a pin to the board so no one tries to be clever or a hero".
+- **18 Nov 2026:** Android is not parked; the Linux kiosk is a stop-gap until a suitable
+  Android box is found, and none has been found yet.
+- **18 Nov 2026:** one masjid uses it today, but it must be possible to give it to others to
+  use in their masjids.
+- **18 Nov 2026:** the settings get a PIN, so that only the caretaker changes the board.
 
 What changes:
 
@@ -73,7 +72,7 @@ What changes:
 3. Points 3–7 stand. Point 4's release tags apply to the kiosk now; APK builds use
    `android-vX.Y.Z` tags (`.github/workflows/release.yml`) until SB-9 decides whether the two
    share version numbers. Point 7 ("written for a stranger") is now a card of its own
-   (SB-10): Shehan wants other masjids to be able to set up their own board.
+   (SB-10): the owner wants other masjids to be able to set up their own board.
 4. Rule for sessions: build features in `display/` and `admin/` (they run on both); keep
    `deploy/` changes to what the interim board needs; don't start Kotlin work before SB-9
    names a box.

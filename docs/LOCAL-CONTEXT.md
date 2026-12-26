@@ -1,14 +1,13 @@
 # Local context — how things are done here
 
 **Read this at the start of every session.** It records local practice,
-community conventions and the project owner's preferences, learned from real
-use of the board, so they never have to be explained twice.
+community conventions and project decisions, learned from real use of the
+board, so they never have to be explained twice.
 
 > **Keep it current.** Whenever a session learns something new about local
-> practice, the community, the board in use, or how the owner likes things
-> done, add or correct it here **in the same commit** as the related change.
+> practice, the community or the board, add or correct it here **in the same commit** as the related change.
 > If something here turns out to be wrong, fix it here and say so. Keep it to
-> practice and preferences: no passwords, IP addresses, emails or personal
+> practice and project decisions: no passwords, IP addresses, emails or personal
 > details (this repository is public).
 
 Last updated: 25 December 2026 (checked against the code and the workflow).
@@ -22,15 +21,12 @@ Last updated: 25 December 2026 (checked against the code and the workflow).
 - Hardware: a small x86 tablet/PC running the **Debian kiosk** (`deploy/`),
   driving an ordinary LED TV over HDMI at **1366×768**. Viewed from across the
   hall, mounted high.
-- **The Linux tablet is a stop-gap; an Android TV box is the target** (owner,
-  18 Nov 2026: "the linux is a stop gap till i find the right android box").
+- **The Linux tablet is a stop-gap; an Android TV box is the target** (decided
+  18 Nov 2026; a suitable box has not been found yet).
   The box requirements are in [`HARDWARE.md`](HARDWARE.md) and
   [issue #13](https://github.com/msfrox/Salah-board/issues/13).
-- **Network:** the board joins only the owner's phone hotspot, or runs its own
-  hotspot — it is never on the masjid's WiFi, and nobody else has used the
-  device. The settings PIN is still wanted, because untrained masjid staff
-  have tried to change things (owner: "so no one tries to be clever or a
-  hero").
+- **Settings PIN** is required so that only the caretaker changes the board
+  (decided 18 Nov 2026).
 - Updating the board: Settings → Network → **Check for a new version** →
   **Update to vX.Y.Z**, then **Reload board** (restarts the board program; the
   screen reloads itself). **Reboot device** only when something is stuck. The
@@ -40,8 +36,8 @@ Last updated: 25 December 2026 (checked against the code and the workflow).
   reaches the board once it is tagged (`docs/RELEASING.md`). *Go back to …*
   returns to the version before the last update.
 - **Prayer timetable** (cards SB-5, SB-13): the board checks pray.sakina.lk by
-  itself twice a day and takes a revised ACJU set on its own (Shehan, 3 Dec 2026:
-  "the timetables has to auto refresh"); the screen reload waits until the salah
+  itself twice a day and takes a revised ACJU set on its own (decided
+  3 Dec 2026); the screen reload waits until the salah
   is over. Settings → Network → **Prayer timetable** still has **Check**, **Update
   timetable** and **Go back**; a timetable gone back from is not retaken by
   itself. Offline it does nothing; the board's built-in timetable keeps working. The refreshed set lives in
@@ -50,7 +46,7 @@ Last updated: 25 December 2026 (checked against the code and the workflow).
   the display itself never does. Reload board signs everyone out (enter the
   PIN again). A forgotten PIN is cleared at the board:
   `touch ~/.config/salahboard/reset-pin`.
-- The owner tests changes live using **Preview → Run the board from this
+- Changes can be tried live with **Preview → Run the board from this
   time** (board is the default target; "Open here" opens a tab instead).
 
 ## 2. Jumu'ah (Friday) — local practice
@@ -64,7 +60,7 @@ Last updated: 25 December 2026 (checked against the code and the workflow).
 - **Khutbah is short — about 7 minutes** — and ends at the iqamah, so the
   khutbah start = iqamah − khutbah length.
 - **Bayan usually starts at 12:15 PM.** The Zuhr azan moves through the year
-  (zone 01: 11:56–12:26), so in the late-azan months (roughly late
+  (by about half an hour), so in the late-azan months (roughly late
   December–April and June–early September) **the bayan starts later**, after
   the azan and the sunnah prayer; the iqamah stays the same. The board does
   this automatically (bayan = its usual time, or azan screen + minimum sunnah
@@ -98,7 +94,7 @@ Last updated: 25 December 2026 (checked against the code and the workflow).
   needs checking every month (the pilot board is back on offset 0 as of
   late Nov 2026).
 
-## 4. Display design preferences (owner-approved)
+## 4. Display design rules (approved)
 
 - **Prayer times (azan / iqamah) are always the largest text.** If space is
   tight, the clock, name and countdown step back first.
@@ -116,14 +112,14 @@ Last updated: 25 December 2026 (checked against the code and the workflow).
 - Long text never wraps a banner onto two lines (it shrinks, then "…").
 - **Landscape is the main design** (boards are mounted landscape); portrait
   only needs a tidy fallback.
-- **Background pattern** (the masjid's rosette): the same motif on every
+- **Background pattern** (the rosette): the same motif on every
   screen but **composed differently per screen** to suit its meaning (not one
   layout copied everywhere); must be visible on a real TV. Its colour
   **matches each screen's own text colour** (gold khutbah/iqamah, amber azan,
   green countdowns/bayan, light-gold sunnah). Calm/near-dark screens (sunnah,
   bayan, khutbah, salah, night) keep it subtle.
-- **Glow:** the owner loves the khutbah screen's soft radial glow of its
-  colour behind the text — every screen has it now, in its own colour.
+- **Glow:** every screen has a soft radial glow of its own colour behind the
+  text, as first designed for the khutbah screen.
 - Advanced, per screen: pattern visibility + size, glow, and a custom-colour
   override (otherwise the screen's own colour).
 
@@ -134,34 +130,29 @@ Last updated: 25 December 2026 (checked against the code and the workflow).
 - Show the result of derived times live next to the inputs (e.g. "Khutbah
   starts 12:53 PM").
 
-## 6. How the owner likes to work
+## 6. Project rules
 
-- Not a coder: explain **why** in plain language, give **one clear
-  recommendation** (not a menu of options), use tables and short steps.
 - Changes go through a pull request (`CLAUDE.md`). Pushing to `main` does not
   update a board; a release tag does (§1).
-- Test properly before saying it's done (screenshots at 1366×768, all
-  languages, banners on); don't trade quality for speed.
-- Markdown for documents; ask before creating a new document.
-- Photos of the live board are the main feedback channel — look closely at
-  them for problems beyond the one asked about.
-
-- **Looks and features stay as they are for now (20 Nov 2026):** "later. for now its working fine.
-  let the looks and features be as is for now. do the backend changes." He wants to *try* small
-  animations between screens ("a basic fade/slide sorta thing or bit advanced"); mocks are in
-  `review/transitions/`. Transitions were picked on 3 December and are
-  wired in, off by default. Hall photos (SB-8) are "later".
-
-- **Screen transitions (21 Nov 2026):** "its always a mix". He loves the *azan time becomes the Azan
-  screen* morph (review/transitions/wild.html no. 2). **Rule: when the new screen is a quiet one (prayer
-  in progress, night, Jumu'ah sunnah/bayan, khutbah) the animation is muted, a slow cross-fade; going to
-  any other screen may use lively animations.** Each screen change gets its own animation that matches
-  what is on screen (`review/transitions/screens.html`). **He wants to test on the real board for
-  performance before anything is finalised**, so build it switchable and cheap to turn off.
+- Test before calling it done: screenshots at 1366×768, all languages, banners
+  on.
+- Documents are Markdown.
+- **Looks and features stay as they are for now (20 Nov 2026):** the board
+  works; change the backend. Small animations between screens may be tried;
+  mocks are in `review/transitions/`. Transitions were picked on 3 December and
+  are wired in, off by default. Hall photos (SB-8) come later.
+- **Screen transitions (21 Nov 2026):** when the new screen is a quiet one
+  (prayer in progress, night, Jumu'ah sunnah/bayan, khutbah) the animation is
+  muted, a slow cross-fade; going to any other screen may use lively
+  animations. Each screen change gets its own animation that matches what is on
+  screen (`review/transitions/screens.html`; the *azan time becomes the Azan
+  screen* morph is `review/transitions/wild.html` no. 2). Performance is tested
+  on a real board before anything is finalised, so build it switchable and
+  cheap to turn off.
 
 ## 7. Open ideas (not built yet)
 
-- **Other masjids should be able to use it** (owner, 18 Nov 2026): keep this
+- **Other masjids should be able to use it** (decided 18 Nov 2026): keep this
   masjid's practice in its own config and in this file, not in built-in
   defaults (card SB-10). *Built 18 Nov:* a new board shows "not set up yet"
   and its settings walk through masjid/zone, iqamah and Jumu'ah, offering
